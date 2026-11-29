@@ -85,6 +85,27 @@ async function rpc(fn,body){
   }finally{clearTimeout(t)}
 }
 RC.rpc=rpc;
+
+/* ---------- Contador de visitantes y partidas ---------- */
+// Cada dispositivo cuenta una vez como visitante. Las partidas terminadas se apuntan en el dispositivo
+// y se envían a Supabase; si no hay conexión, se envían la próxima vez.
+let flushing=false;
+function countGame(gid){const p=store.get('pend',{});p[gid]=(p[gid]||0)+1;store.set('pend',p);flushCounts()}
+async function flushCounts(){
+  if(flushing)return;flushing=true;
+  try{
+    let totals=null;
+    if(!store.get('visitante',false)){totals=await rpc('arcade_count',{p_visitor:true});store.set('visitante',true)}
+    for(const g of Object.keys(store.get('pend',{}))){
+      const n=Math.min(20,store.get('pend',{})[g]||0);if(!n)continue;
+      totals=await rpc('arcade_count',{p_game:g,p_games:n});
+      const p=store.get('pend',{});p[g]=(p[g]||0)-n;if(p[g]<=0)delete p[g];store.set('pend',p);
+    }
+    if(!totals)totals=await rpc('arcade_counts',{});
+    const el=document.getElementById('counts'),f=n=>Number(n||0).toLocaleString('es-ES');
+    el.textContent=`${f(totals.visitantes)} visitantes · ${f(totals.partidas)} partidas jugadas`;el.hidden=false;
+  }catch(e){}finally{flushing=false}
+}
 let boardSel={g:'serpiente',v:''};
 // Caja que comprueba si la puntuación entra en el top 25 y, si entra, pide el nombre y la guarda.
 function recordBox(gid,score,variant=''){
@@ -202,6 +223,8 @@ function openGame(g){
     // Récords online: online() hace que el próximo cartel (fin de partida) ofrezca guardar la puntuación;
     // recordBox() devuelve la caja para colocarla donde quiera el juego.
     online(score,variant=''){pending={score,variant}},
+    // Suma una partida terminada al contador global.
+    played(){countGame(g.id)},
     recordBox(score,variant=''){return recordBox(g.id,score,variant)},
     // Con un cartel abierto, la cruceta recorre sus botones y A pulsa el elegido.
     navOverlay(k){
@@ -237,7 +260,7 @@ function openGame(g){
         start(){o.reset(mode);state='play';pz.hidden=false;api.hideOverlay();loop.start()},
         pause(){if(state!=='play')return;state='pause';loop.stop();api.sfx('pause');api.overlay('Pausa',['Pulsa A o Espacio para seguir.'],[['Seguir',f.resume],['Reiniciar',f.start],['Menú',api.back]])},
         resume(){if(state!=='pause')return;api.hideOverlay();state='play';loop.start()},
-        over(title,lines){state='over';loop.stop();pz.hidden=true;if(o.render)o.render();api.overlay(title,lines,[['Otra vez',f.start]].concat(o.modes?[['Cambiar modo',f.intro]]:[],[['Menú',api.back]]))},
+        over(title,lines){api.played();state='over';loop.stop();pz.hidden=true;if(o.render)o.render();api.overlay(title,lines,[['Otra vez',f.start]].concat(o.modes?[['Cambiar modo',f.intro]]:[],[['Menú',api.back]]))},
         // Devuelve true si la tecla la ha gestionado el flujo (pausa o carteles).
         key(k){if(state==='play'){if(k==='p'||k==='start'){f.pause();return true}return false}api.navOverlay(k);return true}
       };
@@ -312,4 +335,6 @@ if(isIOS&&!standalone&&!store.get('iosAyuda',false)){
 syncToggles();
 addEventListener('hashchange',route);
 document.addEventListener('DOMContentLoaded',route);
+addEventListener('online',flushCounts);
+flushCounts();
 }

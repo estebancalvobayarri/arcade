@@ -49,11 +49,11 @@ RC.make['minas']=function(api){
     if(left===0)win();
   }
   function boom(i){
-    over=true;clearInterval(timer);api.sfx('die');render(i);
+    over=true;api.played();clearInterval(timer);api.sfx('die');render(i);
     msg.textContent='¡Boom! Has pisado una mina.';stats();
   }
   function win(){
-    over=true;clearInterval(timer);time=Math.floor((performance.now()-t0)/1000);
+    over=true;api.played();clearInterval(timer);time=Math.floor((performance.now()-t0)/1000);
     for(let i=0;i<W*H;i++)if(mines[i])flag[i]=1;
     render();api.sfx('win');
     const prev=api.store.get(bestKey(),0),nb2=!prev||time<prev;

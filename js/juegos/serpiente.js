@@ -45,7 +45,7 @@ RC.make['serpiente']=function(api){
   }
   const overBtns=()=>[['Otra vez',start],['Cambiar modo',intro],['Menú',api.back]];
   function finish(d){
-    state='over';dead=d;loop.stop();api.sfx('die');draw();
+    state='over';dead=d;api.played();loop.stop();api.sfx('die');draw();
     if(players===1){
       const s=snakes[0].score,r=rec(),nr=s>r;if(nr)api.store.set('rec:serpiente',s);api.online(s);
       stats();api.overlay('Fin de partida',[`Puntos: ${s}`,nr?'¡Nuevo récord!':`Récord: ${r}`],overBtns());return;

@@ -56,6 +56,12 @@ Como no hay servidor propio, alguien con conocimientos podría enviar una puntua
 delete from public.arcade_records where name = 'Tramposo';
 ```
 
+## Contador de visitantes y partidas
+
+Al final de la página aparece el total de visitantes y de partidas jugadas, sumando a todos los jugadores. Cada dispositivo cuenta una sola vez como visitante. Cada partida terminada suma una partida, tanto al total como a su juego. Sin conexión, las partidas se apuntan en el dispositivo y se envían más tarde.
+
+Se guardan en Supabase, en la tabla `arcade_counters`, a través de las funciones `arcade_count` (sumar) y `arcade_counts` (leer). Los juegos que usan `api.flow` cuentan solos al terminar; el resto llama a `api.played()` al acabar cada partida.
+
 ## Estructura
 
 HTML, CSS y JavaScript sin librerías ni paso de compilación. Solo usa dos servicios externos: Google Fonts (fuentes Press Start 2P y VT323) y Supabase (récords online).

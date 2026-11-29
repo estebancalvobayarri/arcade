@@ -27,7 +27,7 @@ RC.make['tres-en-raya']=function(api){
     if(mode==='cpu'&&turn==='O')timer=setTimeout(cpu,420);
   }
   function end(w){
-    over=true;draw(w);
+    over=true;draw(w);api.played();
     if(!w){sc.E++;msg.textContent='Empate.';api.sfx('draw')}
     else{
       sc[w.p]++;

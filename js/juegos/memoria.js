@@ -40,7 +40,7 @@ RC.make['memoria']=function(api){
     core('¡Bien!','');later(grow,800);
   }
   function fail(){
-    phase='over';clearAll();api.sfx('lose');
+    phase='over';api.played();clearAll();api.sfx('lose');
     pads.forEach(p=>p.classList.add('lit'));later(()=>pads.forEach(p=>p.classList.remove('lit')),400);
     const reached=round()-1;
     if(players===1){

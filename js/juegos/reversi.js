@@ -97,7 +97,7 @@ RC.make['reversi']=function(api){
     if(cpuTurn())timer=setTimeout(cpu,500);
   }
   function end(){
-    over=true;const a=count(b,1),z=count(b,2),n=names();
+    over=true;api.played();const a=count(b,1),z=count(b,2),n=names();
     if(a===z){sc.E++;say(`Empate a ${a}.`);api.sfx('draw')}
     else{
       const w=a>z?1:2;sc[w]++;

@@ -76,7 +76,7 @@ RC.make['cuatro-en-linea']=function(api){
     api.sfx(mode==='cpu'&&turn===2?'cpu':'place');
     const line=lineAt(b,r,c,turn);
     if(line||moves===C*R){
-      over=true;
+      over=true;api.played();
       if(line){
         winCells=line;sc[turn]++;
         if(mode==='cpu'&&turn===1){streak++;api.submit(streak);msg.textContent=`¡Has ganado! Racha: ${streak}`;api.sfx('win')}

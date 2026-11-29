@@ -40,7 +40,7 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 Retrocade es una web instalable (PWA): se puede añadir a la pantalla de inicio y funciona sin conexión, salvo los récords online.
 
 - **Android (Chrome, Edge, Samsung Internet):** botón **Instalar app** arriba, o menú del navegador → *Instalar aplicación*.
-- **iPhone / iPad (Safari):** *Compartir* → *Añadir a pantalla de inicio*. La web lo explica la primera vez que se abre.
+- **iPhone / iPad (Safari):** *Compartir* → *Añadir a pantalla de inicio*. El botón **Instalar app** muestra estas instrucciones (la primera visita las enseña solas); no aparece si la web ya se abre como app instalada.
 - **Ordenador (Chrome / Edge):** botón **Instalar app** o el icono de instalar de la barra de direcciones.
 
 Archivos: `manifest.webmanifest`, `sw.js` (service worker) e `iconos/`.

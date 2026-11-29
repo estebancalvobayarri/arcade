@@ -343,18 +343,22 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const tInstall=document.getElementById('tInstall');
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!standalone)tInstall.hidden=false});
+// iPhone/iPad no tienen aviso de instalación: el botón "Instalar app" muestra cómo hacerlo a mano
+// (y la primera visita lo explica sola). Si la web ya se abre como app instalada, no sale nada.
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const iosHelp=document.getElementById('iosHelp');
 tInstall.addEventListener('click',async()=>{
+  if(isIOS){iosHelp.hidden=!iosHelp.hidden;sfx('select');return}
   if(!installEvt)return;
   installEvt.prompt();
   try{await installEvt.userChoice}catch(e){}
   installEvt=null;tInstall.hidden=true;
 });
 addEventListener('appinstalled',()=>{tInstall.hidden=true});
-// iPhone/iPad no ofrecen el aviso de instalación: se explica cómo hacerlo, una sola vez.
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(isIOS&&!standalone&&!store.get('iosAyuda',false)){
-  const h=document.getElementById('iosHelp');h.hidden=false;
-  document.getElementById('iosClose').addEventListener('click',()=>{h.hidden=true;store.set('iosAyuda',true)});
+if(isIOS&&!standalone){
+  tInstall.hidden=false;
+  if(!store.get('iosAyuda',false))iosHelp.hidden=false;
+  document.getElementById('iosClose').addEventListener('click',()=>{iosHelp.hidden=true;store.set('iosAyuda',true)});
 }
 
 syncToggles();

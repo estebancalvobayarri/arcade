@@ -282,6 +282,27 @@ mobileView.addEventListener('change',syncToggles);
 tSound.addEventListener('click',()=>{settings.sound=!settings.sound;store.set('sound',settings.sound);syncToggles();sfx('select')});
 tCrt.addEventListener('click',()=>{settings.crt=!settings.crt;store.set('crt',settings.crt);syncToggles()});
 
+/* ---------- Web instalable (PWA) ---------- */
+// Funciona sin conexión gracias a sw.js; los récords online necesitan conexión.
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const tInstall=document.getElementById('tInstall');
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!standalone)tInstall.hidden=false});
+tInstall.addEventListener('click',async()=>{
+  if(!installEvt)return;
+  installEvt.prompt();
+  try{await installEvt.userChoice}catch(e){}
+  installEvt=null;tInstall.hidden=true;
+});
+addEventListener('appinstalled',()=>{tInstall.hidden=true});
+// iPhone/iPad no ofrecen el aviso de instalación: se explica cómo hacerlo, una sola vez.
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(isIOS&&!standalone&&!store.get('iosAyuda',false)){
+  const h=document.getElementById('iosHelp');h.hidden=false;
+  document.getElementById('iosClose').addEventListener('click',()=>{h.hidden=true;store.set('iosAyuda',true)});
+}
+
 syncToggles();
 addEventListener('hashchange',route);
 document.addEventListener('DOMContentLoaded',route);

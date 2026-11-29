@@ -24,6 +24,18 @@ Colección de juegos retro sencillos que se juegan en el navegador, con estétic
 - **A dobles:** J1 usa WASD (o la cruceta en pantalla) y J2 las flechas.
 - **Móvil:** cruceta y botones en pantalla, o deslizar sobre el tablero.
 
+## Instalar como app
+
+Retrocade es una web instalable (PWA): se puede añadir a la pantalla de inicio y funciona sin conexión, salvo los récords online.
+
+- **Android (Chrome, Edge, Samsung Internet):** botón **Instalar app** arriba, o menú del navegador → *Instalar aplicación*.
+- **iPhone / iPad (Safari):** *Compartir* → *Añadir a pantalla de inicio*. La web lo explica la primera vez que se abre.
+- **Ordenador (Chrome / Edge):** botón **Instalar app** o el icono de instalar de la barra de direcciones.
+
+Archivos: `manifest.webmanifest`, `sw.js` (service worker) e `iconos/`.
+
+**Al publicar cambios** hay que subir el número de versión en dos sitios para que móviles y navegadores descarguen lo nuevo: `VERSION` en `sw.js` y el `?v=` de los `<script>` en `index.html` (los dos con el mismo número).
+
 ## Récords online
 
 Cada juego tiene un top 25 compartido por todos los jugadores (menú → **★ Récords online**). Al acabar una partida, si la puntuación entra en el top 25, la web pide un nombre (hasta 12 caracteres) y lo recuerda para la próxima vez.
@@ -46,6 +58,9 @@ HTML, CSS y JavaScript sin dependencias ni paso de compilación (solo dos fuente
 
 ```
 index.html            carcasa, estilos y carga de scripts
+manifest.webmanifest  datos de la app instalable
+sw.js                 service worker (funcionamiento sin conexión)
+iconos/               iconos de la app
 js/nucleo.js          núcleo común: catálogo, rutas, entrada, sonido, bucle y api
 js/juegos/<id>.js     un archivo por juego
 ```

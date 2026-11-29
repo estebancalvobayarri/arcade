@@ -1,0 +1,19 @@
+{
+  "name": "Retrocade · juegos retro",
+  "short_name": "Retrocade",
+  "description": "11 juegos retro sencillos con estética de ordenador de los 80, a 1 o 2 jugadores y con récords online.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c4b796",
+  "theme_color": "#c4b796",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

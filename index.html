@@ -2,7 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="11 juegos retro sencillos con estética de ordenador de los 80, a 1 o 2 jugadores y con récords online.">
+<meta name="theme-color" content="#c4b796">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="iconos/favicon-32.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Retrocade">
 <title>Retrocade · juegos retro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -15,7 +24,7 @@
 :root{color-scheme:light;--wall:#c4b796;--case:#ebe3ce;--case2:#d9cfb3;--edge:#a99b77;--ink:#2a2620;--scr:#0b1711;--ph:#8ef5a0;--ph2:#4fbf6a;--dim:#2c5236;--amb:#ffc857;--red:#d6452f;--org:#ef8a2a;--yel:#f2c230;--plastic:#3a352d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(circle at 50% 0,#d3c7a8,var(--wall) 70%) fixed;color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:manipulation;overscroll-behavior:none;background:radial-gradient(circle at 50% 0,#d3c7a8,var(--wall) 70%) fixed;color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button{font:inherit;color:inherit}
 .machine{max-width:900px;margin:clamp(12px,3vw,40px) auto;padding:clamp(12px,2.5vw,26px);background:linear-gradient(180deg,var(--case),var(--case2));border-radius:20px;box-shadow:0 2px 0 #fff8 inset,0 -6px 0 var(--edge) inset,0 24px 40px -18px #3a2f1a99}
 .plate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:2px 4px 16px}
@@ -25,6 +34,10 @@ button{font:inherit;color:inherit}
 .tg{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--case2);box-shadow:0 2px 0 var(--edge);cursor:pointer;font-size:15px}
 .tog::before{content:'';width:10px;height:10px;border-radius:50%;background:#7a6f58}
+.tog.inst::before{background:var(--ph2)}
+.inst[hidden],.ihelp[hidden]{display:none}
+.ihelp{margin:0 4px 14px;padding:10px 14px;border-radius:10px;background:var(--case2);font-size:15px}
+.ihelp button{margin-left:8px;border:0;background:none;font:inherit;text-decoration:underline;cursor:pointer;min-height:32px}
 .tog[aria-pressed=true]::before{background:var(--red);box-shadow:0 0 8px var(--red)}
 .tog:focus-visible,.pad button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .bezel{background:linear-gradient(160deg,#4a443a,var(--plastic));padding:clamp(10px,2vw,20px);border-radius:16px;box-shadow:0 3px 0 #0005 inset}
@@ -148,8 +161,10 @@ button{font:inherit;color:inherit}
     <div class="tg">
       <button class="tog" id="tSound" aria-pressed="true">Sonido</button>
       <button class="tog" id="tCrt" aria-pressed="true">Efecto CRT</button>
+      <button class="tog inst" id="tInstall" hidden>Instalar app</button>
     </div>
   </header>
+  <p class="ihelp" id="iosHelp" hidden>Para instalar Retrocade en el iPhone o iPad: pulsa <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.<button type="button" id="iosClose">Entendido</button></p>
   <div class="bezel"><section class="screen crt" id="screen" aria-live="off"></section></div>
   <div class="panel">
     <div class="pad">

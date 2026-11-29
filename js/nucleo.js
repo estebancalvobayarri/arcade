@@ -13,7 +13,11 @@ const settings={sound:store.get('sound',true),crt:store.get('crt',true)};
 const SOUNDS={move:[[440,.04]],select:[[660,.06],[990,.09]],place:[[520,.07]],cpu:[[330,.07]],win:[[523,.09],[659,.09],[784,.09],[1047,.2]],lose:[[392,.14],[330,.14],[262,.3,'sawtooth']],draw:[[440,.1],[0,.05],[440,.1]],eat:[[880,.04],[1320,.06]],die:[[220,.12,'sawtooth'],[150,.3,'sawtooth']],pause:[[600,.05],[400,.05]],
   hit:[[480,.04]],wall:[[240,.03]],point:[[988,.05],[1319,.08]],shoot:[[1200,.03],[700,.05]],boom:[[140,.1,'sawtooth'],[90,.18,'sawtooth']],flap:[[520,.03],[760,.04]],line:[[523,.06],[659,.06],[784,.06],[1047,.1]],rotate:[[740,.025]],drop:[[160,.06]],brick:[[620,.04]],ufo:[[300,.06],[360,.06]]};
 let ac=null;
+const touchDev=matchMedia('(hover:none) and (pointer:coarse)');
+const BUZZ={die:70,lose:120};
 function sfx(name){
+  // vibración corta al morir o perder, en los móviles que la tienen (iPhone no la permite desde la web)
+  if(typeof name==='string'&&BUZZ[name]&&touchDev.matches&&navigator.vibrate){try{navigator.vibrate(BUZZ[name])}catch(e){}}
   if(!settings.sound)return;
   try{
     if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
@@ -187,7 +191,7 @@ function route(){
   const g=GAMES.find(x=>x.id===h&&RC.make[x.id]);
   const key=g?g.id:h==='records'?'records':'inicio';
   if(key===curKey)return;
-  curKey=key;document.body.dataset.view=key==='inicio'?'inicio':'juego';
+  curKey=key;document.body.dataset.view=key==='inicio'?'inicio':key==='records'?'records':'juego';gameMode(!!g);
   if(cur){try{cur.destroy&&cur.destroy()}catch(e){}cur=null}
   if(curApi){curApi._clean.forEach(f=>{try{f()}catch(e){}});curApi=null}
   held.clear();RC.boardKey=null;
@@ -265,7 +269,7 @@ function openGame(g){
     // Lienzo con coordenadas lógicas w×h, nítido a cualquier tamaño de pantalla.
     canvas(w,h,maxW=560){
       const pit=document.createElement('div');pit.className='pit';
-      pit.style.aspectRatio=`${w}/${h}`;pit.style.width=`min(100%, ${maxW}px, calc(64vh * ${(w/h).toFixed(4)}))`;
+      pit.style.aspectRatio=`${w}/${h}`;pit.style.width=`min(100%, ${maxW}px, calc(var(--fit-h, 64vh) * ${(w/h).toFixed(4)}))`; // --fit-h: alto disponible (en el móvil, el de la zona de juego)
       const cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',`Pantalla de ${g.name}`);
       pit.append(cv);stage.prepend(pit);
       const cx=cv.getContext('2d');
@@ -321,13 +325,62 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{const m=KEYMAP[e.code];if(m)held.delete(m[0]+':'+m[1])});
 addEventListener('blur',()=>held.clear());
-for(const b of document.querySelectorAll('[data-k]')){
-  const k=b.dataset.k,up=()=>held.delete(k+':0');
-  b.addEventListener('pointerdown',e=>{e.preventDefault();held.add(k+':0');press(k,0)});
-  b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
-  b.addEventListener('click',e=>{if(e.detail===0)press(k,0)});
-  b.addEventListener('contextmenu',e=>e.preventDefault());
+/* Cruceta táctil: responde a dónde está el dedo dentro de la cruceta, no al botón que tocó primero,
+   así que se puede deslizar el pulgar entre direcciones sin levantarlo. En diagonal se mantienen
+   pulsadas las dos direcciones (para los juegos de movimiento libre), pero solo se envía una pulsación,
+   la del eje dominante, para que los juegos por casillas no den dos pasos. Al mantener una dirección
+   se repite como un teclado. */
+const dpad=document.querySelector('.dpad'),dBtns={};
+for(const b of dpad.querySelectorAll('[data-k]'))dBtns[b.dataset.k]=b;
+let dPtr=null,dMain=null,dHeld=[],dRep=0;
+function dRelease(){for(const k of dHeld){held.delete(k+':0');dBtns[k].classList.remove('on')}dHeld=[];dMain=null;clearTimeout(dRep)}
+function dTrack(e){
+  const r=dpad.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+  let keys=[],main=null;
+  if(Math.hypot(x,y)>r.width*.12){
+    const ax=Math.abs(x),ay=Math.abs(y),h=x<0?'left':'right',v=y<0?'up':'down';
+    main=ax>ay?h:v;keys=[main];
+    // diagonal solo si los dos ejes están parejos (sectores de 30°)
+    if(Math.min(ax,ay)>Math.max(ax,ay)*.58)keys=[h,v];
+  }
+  for(const k of dHeld)if(!keys.includes(k)){held.delete(k+':0');dBtns[k].classList.remove('on')}
+  for(const k of keys)if(!dHeld.includes(k)){held.add(k+':0');dBtns[k].classList.add('on')}
+  dHeld=keys;
+  if(main!==dMain){
+    dMain=main;clearTimeout(dRep);
+    if(main){press(main,0);const rep=()=>{if(dMain!==main)return;press(main,0,true);dRep=setTimeout(rep,90)};dRep=setTimeout(rep,320)}
+  }
 }
+dpad.addEventListener('pointerdown',e=>{e.preventDefault();if(dPtr!==null)return;dPtr=e.pointerId;try{dpad.setPointerCapture(e.pointerId)}catch(_){}dTrack(e)});
+dpad.addEventListener('pointermove',e=>{if(e.pointerId===dPtr)dTrack(e)});
+const dEnd=e=>{if(e.pointerId!==dPtr)return;dPtr=null;dRelease()};
+dpad.addEventListener('pointerup',dEnd);dpad.addEventListener('pointercancel',dEnd);
+for(const b of document.querySelectorAll('[data-k]')){
+  const k=b.dataset.k;
+  b.addEventListener('click',e=>{if(e.detail===0)press(k,0)}); // con teclado (botón enfocado + Intro)
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  if(dBtns[k])continue;
+  // A y B: se capturan para que no se suelten si el dedo se mueve un poco
+  const up=e=>{held.delete(k+':0');b.classList.remove('on')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}held.add(k+':0');b.classList.add('on');press(k,0)});
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+}
+
+/* ---------- Modo juego en el móvil ---------- */
+// Mientras se juega: sin zoom (tampoco con dos dedos en iPhone), sin desplazar la página y con la
+// pantalla siempre encendida. En el menú y en los récords se puede ampliar como siempre.
+const vp=document.querySelector('meta[name=viewport]'),VP=vp.content;
+let wake=null,playing=false;
+async function keepAwake(){try{if(playing&&!wake&&navigator.wakeLock&&!document.hidden){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){wake=null}}
+function gameMode(on){
+  playing=on;
+  vp.content=on?VP+',maximum-scale=1,user-scalable=no':VP;
+  if(on){keepAwake();scrollTo(0,0)}else if(wake){wake.release().catch(()=>{});wake=null}
+  if(!on)dRelease();
+}
+document.addEventListener('visibilitychange',keepAwake);
+for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>{if(playing)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>{if(playing)e.preventDefault()},{passive:false});
 const tSound=document.getElementById('tSound'),tCrt=document.getElementById('tCrt');
 // En móvil (misma condición que en el CSS, que oculta el botón) el efecto CRT va siempre activado.
 const mobileView=matchMedia('(max-width:600px),(hover:none) and (pointer:coarse)');

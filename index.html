@@ -133,10 +133,10 @@ button{font:inherit;color:inherit}
 .c4c.drop::after{animation:fall calc(.06s * var(--d) + .08s) ease-in}
 @keyframes fall{from{transform:translateY(calc(var(--d) * -115%))}}
 .simon{position:relative;width:min(100%,340px);aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:50%;background:#050b08;box-shadow:0 0 0 3px var(--ph2)}
-.pad{border:0;padding:0;cursor:pointer;background:var(--c);opacity:.3;transition:opacity .08s,filter .08s;color:#0b1711;font-size:22px}
-.pad:nth-child(1){border-radius:100% 0 0 0}.pad:nth-child(2){border-radius:0 100% 0 0}.pad:nth-child(3){border-radius:0 0 0 100%}.pad:nth-child(4){border-radius:0 0 100% 0}
-.pad.lit{opacity:1;filter:drop-shadow(0 0 16px var(--c))}
-.pad:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.simon .pad{border:0;padding:0;cursor:pointer;background:var(--c);opacity:.3;transition:opacity .08s,filter .08s;color:#0b1711;font-size:22px}
+.simon .pad:nth-child(1){border-radius:100% 0 0 0}.simon .pad:nth-child(2){border-radius:0 100% 0 0}.simon .pad:nth-child(3){border-radius:0 0 0 100%}.simon .pad:nth-child(4){border-radius:0 0 100% 0}
+.simon .pad.lit{opacity:1;filter:drop-shadow(0 0 16px var(--c))}
+.simon .pad:focus-visible{outline:3px solid #fff;outline-offset:-6px}
 .core{position:absolute;inset:31%;display:grid;place-content:center;text-align:center;border-radius:50%;background:var(--scr);border:3px solid var(--ph2);pointer-events:none;font-size:20px;line-height:1.1;padding:6px}
 .core b{font:13px/1.4 'Press Start 2P',monospace;color:var(--amb);font-weight:400}
 .ctl{margin:0;color:var(--ph2);text-align:center;font-size:19px}
@@ -177,6 +177,46 @@ button{font:inherit;color:inherit}
 @media(max-width:600px),(hover:none) and (pointer:coarse){.help,#tCrt{display:none}.panel{justify-content:center}
   /* sonido e instalar solo en la pantalla de inicio */
   body:not([data-view=inicio]) .tg,body:not([data-view=inicio]) .ihelp{display:none}}
+.dpad button.on,.ab button.on{transform:translateY(3px);box-shadow:0 1px 0 #1d1a15}
+.dpad{touch-action:none;-webkit-user-select:none;user-select:none}
+.ab button{touch-action:none}
+/* ---------- Móvil jugando: todo en una pantalla, sin zoom ni desplazamiento ---------- */
+@media(max-width:600px),(hover:none) and (pointer:coarse){
+  body[data-view=juego]{height:100dvh;min-height:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  body[data-view=juego] input{-webkit-user-select:text;user-select:text}
+  body[data-view=juego] .plate,body[data-view=juego] .ihelp,body[data-view=juego] .foot{display:none}
+  body[data-view=juego] .machine{display:flex;flex-direction:column;height:100%;margin:0 auto;padding:8px 8px 6px;border-radius:0 0 16px 16px}
+  body[data-view=juego] .bezel{flex:1;min-height:0;display:flex;padding:7px;border-radius:12px}
+  body[data-view=juego] .screen{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px;border-radius:14px}
+  body[data-view=juego] .gbar{flex:none;margin-bottom:6px;gap:4px 10px}
+  body[data-view=juego] .gbar .back{min-height:36px;padding:0 10px}
+  body[data-view=juego] .gbar h1{font-size:11px}
+  body[data-view=juego] .stats{font-size:18px;gap:0 12px}
+  /* la zona de juego ocupa el alto que queda; el lienzo se ajusta a ese alto */
+  body[data-view=juego] .stage{flex:1;min-height:0;container-type:size;--fit-h:100cqh;align-content:center;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+  body[data-view=juego] .ttt{--fit-h:64cqh}
+  body[data-view=juego] .pit{touch-action:none}
+  body[data-view=juego] .panel{flex:none;padding:10px 6px 2px;gap:8px}
+  body[data-view=juego] .panel .pad{gap:22px}
+  /* carteles: centrados si caben y con desplazamiento propio si no */
+  body[data-view=juego] .ov{display:flex;flex-direction:column;align-items:center;overflow-y:auto;touch-action:pan-y;padding:10px;gap:8px}
+  body[data-view=juego] .ov>:first-child{margin-top:auto}body[data-view=juego] .ov>:last-child{margin-bottom:auto}
+  body[data-view=juego] .ov h3{font-size:13px}
+  body[data-view=juego] .stage>.pit:not([style]){width:min(100%,460px,100cqh)}
+  body[data-view=juego] .simon{width:min(100%,340px,80cqh)}
+}
+/* Móvil en horizontal: cruceta a la izquierda, pantalla en medio, A y B a la derecha */
+@media(orientation:landscape) and (max-height:540px) and (hover:none) and (pointer:coarse){
+  body[data-view=juego] .machine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;max-width:none;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));border-radius:0}
+  body[data-view=juego] .bezel{grid-column:2;grid-row:1;height:100%}
+  body[data-view=juego] .panel,body[data-view=juego] .panel .pad{display:contents}
+  body[data-view=juego] .dpad{grid-column:1;grid-row:1}
+  body[data-view=juego] .ab{grid-column:3;grid-row:1;flex-direction:column-reverse;align-items:center}
+  body[data-view=juego] .gbar{margin-bottom:4px;flex-wrap:nowrap}
+  body[data-view=juego] .gbar h1{display:none}
+  body[data-view=juego] .stats{font-size:16px;flex-wrap:nowrap;overflow:hidden}
+  body[data-view=juego] .screen{padding:6px 10px}
+}
 </style>
 </head>
 <body>
@@ -208,28 +248,28 @@ button{font:inherit;color:inherit}
 </main>
 <p class="foot">Juegos retro para 1 o 2 jugadores, que también funcionan sin conexión. Tu récord personal se guarda en este dispositivo y el top 25 de cada juego es online, compartido por todos los jugadores.</p>
 <p class="foot cnt" id="counts" hidden></p>
-<script src="js/nucleo.js?v=15"></script>
-<script src="js/juegos/tres-en-raya.js?v=15"></script>
-<script src="js/juegos/minas.js?v=15"></script>
-<script src="js/juegos/cuatro-en-linea.js?v=15"></script>
-<script src="js/juegos/memoria.js?v=15"></script>
-<script src="js/juegos/serpiente.js?v=15"></script>
-<script src="js/juegos/paletas.js?v=15"></script>
-<script src="js/juegos/rompemuros.js?v=15"></script>
-<script src="js/juegos/pajaro.js?v=15"></script>
-<script src="js/juegos/invasores.js?v=15"></script>
-<script src="js/juegos/bloques.js?v=15"></script>
-<script src="js/juegos/rocas.js?v=15"></script>
-<script src="js/juegos/reversi.js?v=15"></script>
-<script src="js/juegos/motos.js?v=15"></script>
-<script src="js/juegos/rana.js?v=15"></script>
-<script src="js/juegos/alunizaje.js?v=15"></script>
-<script src="js/juegos/flota.js?v=15"></script>
-<script src="js/juegos/cajas.js?v=15"></script>
-<script src="js/juegos/codigo.js?v=15"></script>
-<script src="js/juegos/artilleria.js?v=15"></script>
-<script src="js/juegos/misiles.js?v=15"></script>
-<script src="js/juegos/ciempies.js?v=15"></script>
-<script src="js/juegos/laberinto.js?v=15"></script>
+<script src="js/nucleo.js?v=16"></script>
+<script src="js/juegos/tres-en-raya.js?v=16"></script>
+<script src="js/juegos/minas.js?v=16"></script>
+<script src="js/juegos/cuatro-en-linea.js?v=16"></script>
+<script src="js/juegos/memoria.js?v=16"></script>
+<script src="js/juegos/serpiente.js?v=16"></script>
+<script src="js/juegos/paletas.js?v=16"></script>
+<script src="js/juegos/rompemuros.js?v=16"></script>
+<script src="js/juegos/pajaro.js?v=16"></script>
+<script src="js/juegos/invasores.js?v=16"></script>
+<script src="js/juegos/bloques.js?v=16"></script>
+<script src="js/juegos/rocas.js?v=16"></script>
+<script src="js/juegos/reversi.js?v=16"></script>
+<script src="js/juegos/motos.js?v=16"></script>
+<script src="js/juegos/rana.js?v=16"></script>
+<script src="js/juegos/alunizaje.js?v=16"></script>
+<script src="js/juegos/flota.js?v=16"></script>
+<script src="js/juegos/cajas.js?v=16"></script>
+<script src="js/juegos/codigo.js?v=16"></script>
+<script src="js/juegos/artilleria.js?v=16"></script>
+<script src="js/juegos/misiles.js?v=16"></script>
+<script src="js/juegos/ciempies.js?v=16"></script>
+<script src="js/juegos/laberinto.js?v=16"></script>
 </body>
 </html>

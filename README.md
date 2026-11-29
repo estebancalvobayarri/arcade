@@ -33,7 +33,7 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 
 - **Teclado:** flechas o WASD para moverse, `Espacio` = A, `Esc` = B (volver al menú).
 - **A dobles:** J1 usa WASD (o la cruceta en pantalla) y J2 las flechas.
-- **Móvil:** cruceta y botones en pantalla, o deslizar sobre el tablero.
+- **Móvil:** cruceta y botones en pantalla, o deslizar sobre el tablero. La cruceta sigue al dedo (se puede deslizar el pulgar entre direcciones sin levantarlo) y repite al mantenerla. Mientras se juega no hay zoom ni desplazamiento de la página, el juego ocupa toda la pantalla (también en horizontal), la pantalla no se apaga y, en Android, el móvil vibra al morir o perder.
 
 ## Instalar como app
 

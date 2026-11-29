@@ -24,6 +24,22 @@ Colección de juegos retro sencillos que se juegan en el navegador, con estétic
 - **A dobles:** J1 usa WASD (o la cruceta en pantalla) y J2 las flechas.
 - **Móvil:** cruceta y botones en pantalla, o deslizar sobre el tablero.
 
+## Récords online
+
+Cada juego tiene un top 25 compartido por todos los jugadores (menú → **★ Récords online**). Al acabar una partida, si la puntuación entra en el top 25, la web pide un nombre (hasta 12 caracteres) y lo recuerda para la próxima vez.
+
+- En Minas cuenta el menor tiempo, con una tabla por nivel.
+- En Tres en raya, Cuatro en línea y Paletas cuenta la mejor racha de victorias seguidas contra la máquina (por nivel de dificultad). La racha se ofrece para guardar cuando se pierde.
+- En Memoria de colores y Serpiente cuenta el modo de 1 jugador.
+
+Los récords se guardan en Supabase, en la tabla `arcade_records`. La web no accede a la tabla directamente: solo llama a dos funciones, `arcade_top` (leer el top 25) y `arcade_submit` (guardar). `arcade_submit` valida el juego, el nombre y la puntuación máxima, admite como mucho 30 envíos por minuto en total y conserva los 100 mejores de cada tabla. La clave que aparece en `js/nucleo.js` es la clave *publicable* de Supabase, pensada para ir en el navegador.
+
+Como no hay servidor propio, alguien con conocimientos podría enviar una puntuación inventada dentro de esos límites. Para borrar una entrada, en el editor SQL de Supabase:
+
+```sql
+delete from public.arcade_records where name = 'Tramposo';
+```
+
 ## Estructura
 
 HTML, CSS y JavaScript sin dependencias ni paso de compilación (solo dos fuentes de Google Fonts: Press Start 2P y VT323).

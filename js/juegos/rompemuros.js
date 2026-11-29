@@ -27,7 +27,7 @@ RC.make['rompemuros']=function(api){
   function loseLife(){
     lives--;stats();api.sfx('die');
     if(lives>0){pad.w=46;return newBall()}
-    const r=api.submit(score);
+    const r=api.submit(score);api.online(score);
     flow.over('Fin de partida',[`Puntos: ${score} · Nivel ${level}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`]);
   }
   function step(dt){

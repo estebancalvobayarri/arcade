@@ -14,7 +14,7 @@ RC.make['pajaro']=function(api){
   function flap(){if(flow.state!=='play'||dead)return;started=true;bird.v=FLAP;api.sfx('flap')}
   function die(){
     if(dead)return;dead=true;api.sfx('die');
-    const r=api.submit(score);
+    const r=api.submit(score);api.online(score);
     setTimeout(()=>{if(flow.state==='play')flow.over('¡Plaf!',[`Puntos: ${score}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},500);
   }
   function step(dt){

@@ -6,14 +6,14 @@ RC.make['minas']=function(api){
   const LV={facil:{w:9,h:9,m:10,n:'Fácil'},medio:{w:12,h:12,m:24,n:'Medio'},dificil:{w:16,h:16,m:40,n:'Difícil'}};
   let lv=api.store.get('minas:nivel','facil');if(!LV[lv])lv='facil';
   let W,H,M,mines,open,flag,cnt,cells,started,over,t0,time,timer=0,left,sel=0,flagMode=false;
-  api.stage.innerHTML=`<div class="mine"><div class="opts"><div class="seg">${Object.entries(LV).map(([k,v])=>`<button data-v="${k}">${v.n}</button>`).join('')}</div><button class="btn flg" aria-pressed="false">⚑ Bandera: no</button><button class="btn rst">Nueva partida</button></div><div class="mgrid"></div><p class="msg" aria-live="polite"></p></div>`;
-  const grid=api.stage.querySelector('.mgrid'),msg=api.stage.querySelector('.msg'),flg=api.stage.querySelector('.flg'),seg=api.stage.querySelector('.seg');
+  api.stage.innerHTML=`<div class="mine"><div class="opts"><div class="seg">${Object.entries(LV).map(([k,v])=>`<button data-v="${k}">${v.n}</button>`).join('')}</div><button class="btn flg" aria-pressed="false">⚑ Bandera: no</button><button class="btn rst">Nueva partida</button></div><div class="mgrid"></div><p class="msg" aria-live="polite"></p><div class="rslot"></div></div>`;
+  const rslot=api.stage.querySelector('.rslot'),grid=api.stage.querySelector('.mgrid'),msg=api.stage.querySelector('.msg'),flg=api.stage.querySelector('.flg'),seg=api.stage.querySelector('.seg');
   const bestKey=()=>'minas:mejor:'+lv;
   const nb=i=>{const x=i%W,y=(i/W)|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<W&&ny<H)r.push(ny*W+nx)}return r};
   function setup(){
     const L=LV[lv];W=L.w;H=L.h;M=L.m;
     mines=new Uint8Array(W*H);open=new Uint8Array(W*H);flag=new Uint8Array(W*H);cnt=new Uint8Array(W*H);
-    started=false;over=false;time=0;left=W*H-M;clearInterval(timer);
+    rslot.textContent='';started=false;over=false;time=0;left=W*H-M;clearInterval(timer);
     grid.style.gridTemplateColumns=`repeat(${W},minmax(0,1fr))`;grid.style.width=`min(100%, ${W*34}px)`;
     grid.innerHTML=Array.from({length:W*H},(_,i)=>`<button class="mc" data-i="${i}"></button>`).join('');
     cells=[...grid.children];sel=(H>>1)*W+(W>>1);
@@ -60,6 +60,7 @@ RC.make['minas']=function(api){
     if(nb2)api.store.set(bestKey(),time);
     api.submit(api.best()+1);
     msg.textContent=`¡Campo despejado en ${time} s!`+(nb2?' Nuevo mejor tiempo.':'');stats();
+    const rb=api.recordBox(time,lv);if(rb)rslot.append(rb);
   }
   function render(hit=-1){
     cells.forEach((c,i)=>{

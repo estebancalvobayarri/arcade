@@ -6,11 +6,11 @@ RC.make['paletas']=function(api){
   const {C,text,clamp}={C:RC.C,text:RC.text,clamp:RC.clamp};
   const W=320,H=200,PL=34,PW=5,X1=12,X2=W-12-PW,WIN=7,SPEED=175;
   const cv=api.canvas(W,H,640),cx=cv.cx;
-  let L,R,ball,sc,serveT,mode=1,aiErr=0,flash=0;
+  let L,R,ball,sc,serveT,mode=1,aiErr=0,flash=0,streak=0;
   const touch=new Map(); // pointerId -> {side, y}
   function stats(){api.setStats([[mode===1?'Tú':'J1',sc[0]],[mode===1?'CPU':'J2',sc[1]],['Gana quien llegue a',WIN]])}
   function serve(dir){ball={x:W/2,y:H/2,vx:0,vy:0,dir};serveT=.9}
-  function reset(m){mode=m;L={y:H/2};R={y:H/2};sc=[0,0];serve(Math.random()<.5?1:-1);stats()}
+  function reset(m){if(m!==mode)streak=0;mode=m;L={y:H/2};R={y:H/2};sc=[0,0];serve(Math.random()<.5?1:-1);stats()}
   function hit(p,dir){
     const off=clamp((ball.y-p.y)/(PL/2),-1,1),sp=Math.min(340,Math.hypot(ball.vx,ball.vy)*1.07),a=off*1.05;
     ball.vx=Math.cos(a)*sp*dir;ball.vy=Math.sin(a)*sp;ball.x=dir>0?X1+PW+3:X2-3;
@@ -21,9 +21,12 @@ RC.make['paletas']=function(api){
     api.sfx(mode===1&&who===1?'lose':'point');
     if(sc[who]>=WIN){
       let title;
-      if(mode===1){if(who===0){api.submit(api.best()+1);title='¡Has ganado!'}else title='Gana la máquina'}
-      else title=`¡Gana ${who===0?'J1':'J2'}!`;
-      return flow.over(title,[`Resultado: ${sc[0]} – ${sc[1]}`]);
+      const lines=[`Resultado: ${sc[0]} – ${sc[1]}`];
+      if(mode===1){
+        if(who===0){streak++;api.submit(streak);title='¡Has ganado!';lines.push(`Racha: ${streak} ${streak===1?'victoria':'victorias seguidas'}.`)}
+        else{title='Gana la máquina';if(streak)lines.push(`Tu racha ha sido de ${streak}.`);api.online(streak);streak=0}
+      }else title=`¡Gana ${who===0?'J1':'J2'}!`;
+      return flow.over(title,lines);
     }
     serve(who===0?1:-1);
   }

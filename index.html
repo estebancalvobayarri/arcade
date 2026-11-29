@@ -112,6 +112,28 @@ button{font:inherit;color:inherit}
 .core b{font:13px/1.4 'Press Start 2P',monospace;color:var(--amb);font-weight:400}
 .ctl{margin:0;color:var(--ph2);text-align:center;font-size:19px}
 @media(prefers-reduced-motion:reduce){.c4c.drop::after,.c4c.w::after{animation:none}}
+.rbox{display:grid;justify-items:center;gap:8px;max-width:38ch;padding:10px 14px;border:2px dashed var(--amb);border-radius:8px;text-align:center}
+.rbox p{margin:0;color:var(--amb)}
+.rbox form{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}
+.rbox input{width:13ch;min-height:44px;padding:0 10px;border:2px solid var(--ph2);border-radius:6px;background:#050b08;color:var(--ph);font:20px 'VT323',monospace}
+.rbox input:focus{outline:3px solid var(--amb);outline-offset:1px}
+.rslot:empty{display:none}
+.ov .rbox{margin-top:4px}
+.cart.top25{margin:14px 0 0;border-color:var(--amb);color:var(--amb)}
+.cart.top25 small{color:#d9b25a}
+.boardv{display:grid;justify-items:center;gap:12px}
+.bsel{min-height:44px;padding:0 10px;background:#050b08;color:var(--ph);border:2px solid var(--ph2);border-radius:6px;font:20px 'VT323',monospace}
+.bsel:focus-visible{outline:3px solid var(--amb)}
+.bwhat{margin:0;color:var(--ph2);text-align:center}
+.tops{list-style:none;margin:0;padding:0;width:min(100%,520px);display:grid;gap:2px}
+.tops li{display:grid;grid-template-columns:3.2ch minmax(0,1fr) auto 6.5ch;gap:12px;align-items:baseline;padding:4px 10px;border-bottom:1px solid #1f3a29}
+.tops li.podio{color:var(--amb)}
+.tops li.podio:first-child{font-size:1.15em}
+.tops .pos{text-align:right;color:var(--ph2)}.tops .podio .pos{color:var(--amb)}
+.tops .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tops .pts{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tops .fec{text-align:right;color:var(--ph2);font-size:.85em;white-space:nowrap}
+.tops .empty{display:block;text-align:center;border:0;color:var(--ph2)}
 @media(max-width:600px){.brand{font-size:15px}.screen{min-height:420px;font-size:20px}.screen h1{font-size:14px}.panel{justify-content:center}.help{text-align:center}.tg{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.cur{animation:none}}
 </style>

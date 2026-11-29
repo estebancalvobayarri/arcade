@@ -35,7 +35,7 @@ RC.make['invasores']=function(api){
   function hitBunker(p){const i=blocks.findIndex(b=>p.x>=b.x-1&&p.x<=b.x+b.s+1&&p.y>=b.y&&p.y<=b.y+b.s);if(i<0)return false;blocks.splice(i,1);return true}
   function playerHit(){
     lives--;stats();api.sfx('boom');boom(ship.x,PY,C.ph);deadT=1.2;bombs=[];
-    if(lives<=0){const r=api.submit(score);setTimeout(()=>{if(flow.state==='play')flow.over('Invasión completada',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},700)}
+    if(lives<=0){const r=api.submit(score);api.online(score);setTimeout(()=>{if(flow.state==='play')flow.over('Invasión completada',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},700)}
   }
   function step(dt){
     const s=dt/1000;

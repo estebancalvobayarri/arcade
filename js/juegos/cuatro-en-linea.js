@@ -4,10 +4,10 @@
 {
 RC.make['cuatro-en-linea']=function(api){
   const C=7,R=6,ORDER=[3,2,4,1,5,0,6],DIRS=[[0,1],[1,0],[1,1],[1,-1]];
-  let mode='cpu',diff='normal',b,hs,turn,over,starter=1,sc={1:0,2:0,E:0},sel=3,timer=0,last=-1,winCells=[],moves=0;
-  api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">1 jugador</button><button data-v="2p">2 jugadores</button></div><div class="seg" data-g="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div><div class="c4"><div class="c4cols">${Array.from({length:C},(_,c)=>`<button data-c="${c}" aria-label="Columna ${c+1}">▼</button>`).join('')}</div><div class="c4b">${'<div class="c4c"></div>'.repeat(C*R)}</div></div><p class="msg" aria-live="polite"></p><button class="btn again" hidden>Otra partida</button></div>`;
+  let streak=0,mode='cpu',diff='normal',b,hs,turn,over,starter=1,sc={1:0,2:0,E:0},sel=3,timer=0,last=-1,winCells=[],moves=0;
+  api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">1 jugador</button><button data-v="2p">2 jugadores</button></div><div class="seg" data-g="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div><div class="c4"><div class="c4cols">${Array.from({length:C},(_,c)=>`<button data-c="${c}" aria-label="Columna ${c+1}">▼</button>`).join('')}</div><div class="c4b">${'<div class="c4c"></div>'.repeat(C*R)}</div></div><p class="msg" aria-live="polite"></p><div class="rslot"></div><button class="btn again" hidden>Otra partida</button></div>`;
   const colBtns=[...api.stage.querySelectorAll('.c4cols button')],cells=[...api.stage.querySelectorAll('.c4c')];
-  const msg=api.stage.querySelector('.msg'),again=api.stage.querySelector('.again'),segs=[...api.stage.querySelectorAll('.seg')];
+  const rslot=api.stage.querySelector('.rslot'),msg=api.stage.querySelector('.msg'),again=api.stage.querySelector('.again'),segs=[...api.stage.querySelectorAll('.seg')];
   const names=()=>mode==='cpu'?{1:'Tú',2:'CPU'}:{1:'J1',2:'J2'};
 
   function lineAt(bd,r,c,p){
@@ -55,7 +55,7 @@ RC.make['cuatro-en-linea']=function(api){
     play(c);
   }
   function syncOpts(){for(const s of segs){const v=s.dataset.g==='mode'?mode:diff;for(const x of s.children)x.setAttribute('aria-pressed',x.dataset.v===v)}segs[1].style.visibility=mode==='cpu'?'visible':'hidden'}
-  function stats(){const n=names();api.setStats([[n[1],sc[1]],[n[2],sc[2]],['Empates',sc.E]])}
+  function stats(){const n=names();api.setStats([[n[1],sc[1]],[n[2],sc[2]],['Empates',sc.E]].concat(mode==='cpu'?[['Racha',streak],['Récord',api.best()]]:[]))}
   function render(){
     cells.forEach((el,i)=>{el.className='c4c'+(b[i]?' p'+b[i]:'')+(winCells.includes(i)?' w':'');el.style.removeProperty('--d')});
     if(last>=0&&!winCells.length){const el=cells[last];el.style.setProperty('--d',((last/C)|0)+1);void el.offsetWidth;el.classList.add('drop')}
@@ -66,7 +66,7 @@ RC.make['cuatro-en-linea']=function(api){
     msg.textContent=mode==='cpu'?(turn===1?'Tu turno: elige columna':'La máquina piensa…'):`Turno de ${n[turn]} (${turn===1?'verde':'ámbar'})`;
   }
   function newGame(){
-    clearTimeout(timer);b=new Array(C*R).fill(0);hs=new Array(C).fill(0);moves=0;over=false;last=-1;winCells=[];
+    clearTimeout(timer);rslot.textContent='';b=new Array(C*R).fill(0);hs=new Array(C).fill(0);moves=0;over=false;last=-1;winCells=[];
     turn=starter;starter=3-starter;again.hidden=true;render();say();
     if(mode==='cpu'&&turn===2)timer=setTimeout(cpu,450);else colBtns[sel].focus({preventScroll:true});
   }
@@ -79,8 +79,8 @@ RC.make['cuatro-en-linea']=function(api){
       over=true;
       if(line){
         winCells=line;sc[turn]++;
-        if(mode==='cpu'&&turn===1){api.submit(api.best()+1);msg.textContent='¡Has ganado!';api.sfx('win')}
-        else if(mode==='cpu'){msg.textContent='Gana la máquina.';api.sfx('lose')}
+        if(mode==='cpu'&&turn===1){streak++;api.submit(streak);msg.textContent=`¡Has ganado! Racha: ${streak}`;api.sfx('win')}
+        else if(mode==='cpu'){const lost=streak;streak=0;msg.textContent='Gana la máquina.'+(lost?` Tu racha: ${lost}.`:'');api.sfx('lose');const rb=api.recordBox(lost,diff);if(rb)rslot.append(rb)}
         else{msg.textContent=`¡Gana ${names()[turn]}!`;api.sfx('win')}
       }else{sc.E++;msg.textContent='Tablero lleno: empate.';api.sfx('draw')}
       render();stats();again.hidden=false;again.focus({preventScroll:true});return;
@@ -92,7 +92,8 @@ RC.make['cuatro-en-linea']=function(api){
   api.stage.querySelector('.c4b').addEventListener('click',e=>{const i=cells.indexOf(e.target.closest('.c4c'));if(i<0||(mode==='cpu'&&turn===2))return;sel=i%C;play(sel)});
   again.addEventListener('click',newGame);
   for(const s of segs)for(const x of s.children)x.addEventListener('click',()=>{
-    if(s.dataset.g==='mode'){if(mode===x.dataset.v)return;mode=x.dataset.v;sc={1:0,2:0,E:0}}else diff=x.dataset.v;
+    if(s.dataset.g==='mode'){if(mode===x.dataset.v)return;mode=x.dataset.v;sc={1:0,2:0,E:0}}else{if(diff===x.dataset.v)return;diff=x.dataset.v}
+    streak=0;
     api.sfx('select');starter=1;syncOpts();stats();newGame();
   });
   syncOpts();stats();newGame();

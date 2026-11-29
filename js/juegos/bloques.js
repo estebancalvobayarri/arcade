@@ -55,7 +55,7 @@ RC.make['bloques']=function(api){
   }
   function gameOver(){
     piece=null;api.sfx('die');
-    const r=api.submit(score);
+    const r=api.submit(score);api.online(score);
     flow.over('Fin de partida',[`Puntos: ${score} · ${lines} líneas · nivel ${level}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`]);
   }
   function step(dt){

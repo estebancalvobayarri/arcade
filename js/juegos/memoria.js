@@ -44,7 +44,7 @@ RC.make['memoria']=function(api){
     pads.forEach(p=>p.classList.add('lit'));later(()=>pads.forEach(p=>p.classList.remove('lit')),400);
     const reached=round()-1;
     if(players===1){
-      const r=api.submit(reached);
+      const r=api.submit(reached);api.online(reached);
       core('Fallo','');stats();
       api.overlay('¡Fallo!',[`Has completado ${reached} ${reached===1?'ronda':'rondas'}.`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`],[['Otra vez',start],['Cambiar modo',intro],['Menú',api.back]]);
     }else{

@@ -44,10 +44,10 @@ const LEVELS=['Nivel 1 · Lógica y cuadrícula','Nivel 2 · Acción y reflejos'
 const GAMES=[
   {lvl:0,id:'tres-en-raya',name:'Tres en raya',desc:'Contra la máquina o a dos jugadores.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:0,id:'minas',name:'Minas',desc:'Despeja el campo sin pisar ninguna.',rec:n=>`${n} victorias`},
-  {lvl:0,id:'cuatro-en-linea',name:'Cuatro en línea',desc:'Deja caer fichas y alinea cuatro.',duo:1,rec:n=>`${n} victorias`},
+  {lvl:0,id:'cuatro-en-linea',name:'Cuatro en línea',desc:'Deja caer fichas y alinea cuatro.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:0,id:'memoria',name:'Memoria de colores',desc:'Repite la secuencia, cada vez más larga.',duo:1},
   {lvl:1,id:'serpiente',name:'Serpiente',desc:'Come, crece y no te muerdas. Duelo a dos.',duo:1},
-  {lvl:1,id:'paletas',name:'Paletas',desc:'El tenis de mesa de toda la vida.',duo:1,rec:n=>`${n} victorias`},
+  {lvl:1,id:'paletas',name:'Paletas',desc:'El tenis de mesa de toda la vida.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:1,id:'rompemuros',name:'Rompemuros',desc:'Pelota, pala y un muro de ladrillos.'},
   {lvl:1,id:'pajaro',name:'Pájaro saltarín',desc:'Aletea entre las tuberías.'},
   {lvl:2,id:'invasores',name:'Invasores',desc:'Oleadas de alienígenas en formación.'},
@@ -55,24 +55,111 @@ const GAMES=[
   {lvl:2,id:'rocas',name:'Rocas espaciales',desc:'Gira, dispara y esquiva.'}
 ];
 
-/* ---------- Pantallas y rutas (#inicio, #<id>) ---------- */
+/* ---------- Récords online (Supabase) ---------- */
+// La clave publicable es pública por diseño: la tabla solo se puede leer y escribir a través de
+// las funciones arcade_top y arcade_submit, que validan cada envío.
+const ONLINE={url:'https://sqtgnlfsydcecpxtumol.supabase.co',key:'sb_publishable_jlUCcinmm04OR4euF_p8fw_ZBPV-c96'};
+const BOARDS={
+  'tres-en-raya':{unit:'Racha',what:'Victorias seguidas contra la máquina.',variants:[['facil','Fácil'],['dificil','Difícil']]},
+  'minas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:'Menos tiempo en despejar el campo.',variants:[['facil','Fácil'],['medio','Medio'],['dificil','Difícil']]},
+  'cuatro-en-linea':{unit:'Racha',what:'Victorias seguidas contra la máquina.',variants:[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']]},
+  'memoria':{unit:'Rondas',what:'Rondas completadas en modo 1 jugador.'},
+  'serpiente':{unit:'Puntos',what:'Fruta comida en modo 1 jugador.'},
+  'paletas':{unit:'Racha',what:'Partidas ganadas seguidas contra la máquina.'},
+  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'}
+};
+const fmtScore=(gid,n)=>(BOARDS[gid].fmt||String)(n);
+async function rpc(fn,body){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const r=await fetch(`${ONLINE.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:ONLINE.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
+    const data=await r.json().catch(()=>null);
+    if(!r.ok)throw new Error((data&&data.message)||('Error '+r.status));
+    return data;
+  }finally{clearTimeout(t)}
+}
+RC.rpc=rpc;
+let boardSel={g:'serpiente',v:''};
+// Caja que comprueba si la puntuación entra en el top 25 y, si entra, pide el nombre y la guarda.
+function recordBox(gid,score,variant=''){
+  const B=BOARDS[gid];if(!B||score==null||(!B.asc&&score<=0))return null;
+  const box=document.createElement('div');box.className='rbox';
+  const p=document.createElement('p');p.textContent='Comprobando el top 25 online…';box.append(p);
+  const topBtn=()=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Ver top 25';b.addEventListener('click',()=>{boardSel={g:gid,v:variant};go('records')});return b};
+  const better=(a,b)=>B.asc?a<b:a>b;
+  rpc('arcade_top',{p_game:gid,p_variant:variant}).then(rows=>{
+    if(!box.isConnected)return;
+    const pos=rows.filter(r=>!better(score,r.score)).length+1;
+    if(pos>25){p.textContent=`Para entrar en el top 25 online hace falta ${fmtScore(gid,rows[24].score)}.`;box.append(topBtn());return}
+    p.textContent=`¡Entras en el top 25 online, puesto ${pos}! Escribe tu nombre:`;
+    const f=document.createElement('form'),inp=document.createElement('input'),ok=document.createElement('button');
+    inp.maxLength=12;inp.required=true;inp.autocomplete='nickname';inp.placeholder='Tu nombre';inp.setAttribute('aria-label','Tu nombre');inp.value=store.get('nombre','');
+    ok.className='btn';ok.textContent='Guardar';f.append(inp,ok);box.append(f);
+    inp.focus({preventScroll:true});inp.select();
+    f.addEventListener('submit',e=>{
+      e.preventDefault();const name=inp.value.trim();if(!name)return;
+      ok.disabled=inp.disabled=true;store.set('nombre',name);p.textContent='Guardando…';
+      rpc('arcade_submit',{p_game:gid,p_variant:variant,p_name:name,p_score:score})
+        .then(rank=>{p.textContent=`Guardado: ${name}, puesto ${rank} del top 25.`;f.remove();box.append(topBtn());sfx('win')})
+        .catch(err=>{p.textContent='No se ha podido guardar: '+err.message;ok.disabled=inp.disabled=false});
+    });
+  }).catch(()=>{if(box.isConnected)p.textContent='No se ha podido conectar con los récords online.'});
+  return box;
+}
+function showBoard(){
+  const ids=GAMES.filter(g=>BOARDS[g.id]&&RC.make[g.id]);
+  if(!ids.some(g=>g.id===boardSel.g))boardSel={g:ids[0].id,v:''};
+  screen.innerHTML=`<div class="gbar"><button class="back">◀ Menú</button><h1>Récords online · top 25</h1></div><div class="boardv"><div class="opts"><select class="bsel" aria-label="Juego">${ids.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select><div class="seg bvar"></div></div><p class="bwhat"></p><ol class="tops" aria-live="polite"></ol></div>`;
+  screen.querySelector('.back').addEventListener('click',()=>go('inicio'));
+  const sel=screen.querySelector('.bsel'),seg=screen.querySelector('.bvar'),what=screen.querySelector('.bwhat'),list=screen.querySelector('.tops');
+  let req=0;
+  function load(){
+    const B=BOARDS[boardSel.g],vs=B.variants||[];
+    if(vs.length&&!vs.some(v=>v[0]===boardSel.v))boardSel.v=vs[0][0];
+    if(!vs.length)boardSel.v='';
+    sel.value=boardSel.g;
+    seg.innerHTML=vs.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===boardSel.v}">${l}</button>`).join('');
+    for(const b of seg.children)b.addEventListener('click',()=>{boardSel.v=b.dataset.v;sfx('move');load()});
+    what.textContent=B.what||'Mejores puntuaciones.';
+    list.innerHTML='<li class="empty">Cargando…</li>';
+    const my=++req;
+    rpc('arcade_top',{p_game:boardSel.g,p_variant:boardSel.v}).then(rows=>{
+      if(my!==req)return;list.textContent='';
+      if(!rows.length){list.innerHTML='<li class="empty">Todavía no hay récords. ¡Sé el primero!</li>';return}
+      rows.forEach((r,i)=>{
+        const li=document.createElement('li');if(i<3)li.className='podio';
+        const d=new Date(r.created_at);
+        for(const [c,t] of [['pos',i+1+'.'],['nom',r.name],['pts',fmtScore(boardSel.g,r.score)],['fec',isNaN(d)?'':d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})]]){const s=document.createElement('span');s.className=c;s.textContent=t;li.append(s)}
+        list.append(li);
+      });
+    }).catch(()=>{if(my===req)list.innerHTML='<li class="empty">No se ha podido conectar con los récords online.</li>'});
+  }
+  sel.addEventListener('change',()=>{boardSel={g:sel.value,v:''};load()});
+  RC.boardKey=k=>{
+    if(k==='left'||k==='right'){const i=ids.findIndex(g=>g.id===boardSel.g);boardSel={g:ids[(i+(k==='left'?-1:1)+ids.length)%ids.length].id,v:''};sfx('move');load()}
+    else if(k==='up'||k==='down'){const vs=BOARDS[boardSel.g].variants;if(!vs)return;const i=vs.findIndex(v=>v[0]===boardSel.v);boardSel.v=vs[(i+(k==='up'?-1:1)+vs.length)%vs.length][0];sfx('move');load()}
+  };
+  load();
+}
+
+/* ---------- Pantallas y rutas (#inicio, #records, #<id>) ---------- */
 let cur=null,curApi=null,curKey=null;
 function go(id){if(location.hash.slice(1)!==id)location.hash=id;route()}
 function route(){
   const h=location.hash.slice(1);
   const g=GAMES.find(x=>x.id===h&&RC.make[x.id]);
-  const key=g?g.id:'inicio';
+  const key=g?g.id:h==='records'?'records':'inicio';
   if(key===curKey)return;
   curKey=key;
   if(cur){try{cur.destroy&&cur.destroy()}catch(e){}cur=null}
   if(curApi){curApi._clean.forEach(f=>{try{f()}catch(e){}});curApi=null}
-  held.clear();
-  if(g)openGame(g);else showMenu();
+  held.clear();RC.boardKey=null;
+  if(g)openGame(g);else if(key==='records')showBoard();else showMenu();
 }
 function showMenu(){
-  screen.innerHTML=`<div class="menu"><h1>Elige un juego<span class="cur" aria-hidden="true">▮</span></h1><p class="hint">Mueve con la cruceta y pulsa A, o haz clic.</p>${LEVELS.map((l,li)=>`<h2>${l}</h2><ul class="carts">${GAMES.filter(g=>g.lvl===li).map(g=>{const ok=!!RC.make[g.id],n=Number(store.get('rec:'+g.id,0))||0;return `<li><button class="cart" ${ok?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · ${ok?`${n?(g.rec?g.rec(n):`récord ${n}`)+' · ':''}Jugar ▶`:'Próximamente'}</i></button></li>`}).join('')}</ul>`).join('')}</div>`;
+  screen.innerHTML=`<div class="menu"><h1>Elige un juego<span class="cur" aria-hidden="true">▮</span></h1><p class="hint">Mueve con la cruceta y pulsa A, o haz clic.</p><button class="cart top25" data-id="records"><b>★ Récords online</b><small>El top 25 de cada juego, compartido por todos los jugadores.</small></button>${LEVELS.map((l,li)=>`<h2>${l}</h2><ul class="carts">${GAMES.filter(g=>g.lvl===li).map(g=>{const ok=!!RC.make[g.id],n=Number(store.get('rec:'+g.id,0))||0;return `<li><button class="cart" ${ok?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · ${ok?`${n?(g.rec?g.rec(n):`récord ${n}`)+' · ':''}Jugar ▶`:'Próximamente'}</i></button></li>`}).join('')}</ul>`).join('')}</div>`;
   for(const b of screen.querySelectorAll('.cart[data-id]'))b.addEventListener('click',()=>{sfx('select');go(b.dataset.id)});
-  const first=screen.querySelector('.cart[data-id]');if(first)first.focus({preventScroll:true});
+  const first=screen.querySelector('.carts .cart[data-id]');if(first)first.focus({preventScroll:true});
 }
 function menuKey(k){
   const list=[...screen.querySelectorAll('.cart[data-id]')];if(!list.length)return;
@@ -86,6 +173,7 @@ function menuKey(k){
 function openGame(g){
   screen.innerHTML=`<div class="gbar"><button class="back">◀ Menú</button><h1>${g.name}</h1><button class="back pz" hidden>❚❚ Pausa</button><div class="stats" aria-live="polite"></div></div><div class="stage"></div>`;
   const stage=screen.querySelector('.stage'),statsEl=screen.querySelector('.stats');
+  let pending=null;
   screen.querySelector('.back').addEventListener('click',()=>go('inicio'));
   const api={
     stage,sfx,store,C,back:()=>go('inicio'),pauseBtn:screen.querySelector('.pz'),_clean:[],
@@ -100,10 +188,15 @@ function openGame(g){
       for(const t of lines){const p=document.createElement('p');p.textContent=t;o.append(p)}
       const row=document.createElement('div');
       for(const [t,f] of btns){const b=document.createElement('button');b.className='btn';b.textContent=t;b.addEventListener('click',f);row.append(b)}
+      if(pending){const rb=recordBox(g.id,pending.score,pending.variant);pending=null;if(rb)o.append(rb)}
       o.append(row);stage.append(o);
       const fb=row.querySelector('button');if(fb)fb.focus({preventScroll:true});
     },
     hideOverlay(){const o=stage.querySelector('.ov');if(o)o.remove()},
+    // Récords online: online() hace que el próximo cartel (fin de partida) ofrezca guardar la puntuación;
+    // recordBox() devuelve la caja para colocarla donde quiera el juego.
+    online(score,variant=''){pending={score,variant}},
+    recordBox(score,variant=''){return recordBox(g.id,score,variant)},
     // Con un cartel abierto, la cruceta recorre sus botones y A pulsa el elegido.
     navOverlay(k){
       const bs=[...stage.querySelectorAll('.ov button')];if(!bs.length)return false;
@@ -158,11 +251,12 @@ function openGame(g){
 const KEYMAP={KeyW:['up',1],KeyS:['down',1],KeyA:['left',1],KeyD:['right',1],ArrowUp:['up',2],ArrowDown:['down',2],ArrowLeft:['left',2],ArrowRight:['right',2],Space:['a',0],Enter:['start',0],KeyP:['p',0],KeyF:['f',0],Escape:['b',0]};
 const held=new Set();
 function press(k,p=0,rep=false){
-  if(k==='b'){if(cur){sfx('move');go('inicio')}return}
-  if(cur)cur.onKey(k,p,rep);else menuKey(k);
+  if(k==='b'){if(curKey!=='inicio'){sfx('move');go('inicio')}return}
+  if(cur)cur.onKey(k,p,rep);else if(RC.boardKey)RC.boardKey(k);else menuKey(k);
 }
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return; // escribiendo un nombre
   const m=KEYMAP[e.code];if(!m)return;
   const ae=document.activeElement;
   if((e.code==='Space'||e.code==='Enter')&&ae&&ae.tagName==='BUTTON')return; // el botón enfocado ya hace clic

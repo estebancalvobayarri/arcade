@@ -41,7 +41,7 @@ RC.make['rocas']=function(api){
   }
   function crash(){
     lives--;stats();burst(ship.x,ship.y,24,C.ph);api.sfx('die');deadT=1.6;
-    if(lives<=0){const r=api.submit(score);setTimeout(()=>{if(flow.state==='play')flow.over('Nave destruida',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},900)}
+    if(lives<=0){const r=api.submit(score);api.online(score);setTimeout(()=>{if(flow.state==='play')flow.over('Nave destruida',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},900)}
   }
   function step(dt){
     const s=dt/1000;

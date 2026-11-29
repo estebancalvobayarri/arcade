@@ -46,13 +46,17 @@ const GAMES=[
   {lvl:0,id:'minas',name:'Minas',desc:'Despeja el campo sin pisar ninguna.',rec:n=>`${n} victorias`},
   {lvl:0,id:'cuatro-en-linea',name:'Cuatro en línea',desc:'Deja caer fichas y alinea cuatro.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:0,id:'memoria',name:'Memoria de colores',desc:'Repite la secuencia, cada vez más larga.',duo:1},
+  {lvl:0,id:'reversi',name:'Reversi',desc:'Encierra las fichas rivales y dales la vuelta.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:1,id:'serpiente',name:'Serpiente',desc:'Come, crece y no te muerdas. Duelo a dos.',duo:1},
   {lvl:1,id:'paletas',name:'Paletas',desc:'El tenis de mesa de toda la vida.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:1,id:'rompemuros',name:'Rompemuros',desc:'Pelota, pala y un muro de ladrillos.'},
   {lvl:1,id:'pajaro',name:'Pájaro saltarín',desc:'Aletea entre las tuberías.'},
+  {lvl:1,id:'motos',name:'Motos de luz',desc:'Deja tu estela y encierra al rival.',duo:1,rec:n=>`mejor racha ${n}`},
+  {lvl:1,id:'rana',name:'Rana',desc:'Cruza la carretera y el río.'},
   {lvl:2,id:'invasores',name:'Invasores',desc:'Oleadas de alienígenas en formación.'},
   {lvl:2,id:'bloques',name:'Bloques',desc:'Encaja piezas y completa líneas.'},
-  {lvl:2,id:'rocas',name:'Rocas espaciales',desc:'Gira, dispara y esquiva.'}
+  {lvl:2,id:'rocas',name:'Rocas espaciales',desc:'Gira, dispara y esquiva.'},
+  {lvl:2,id:'alunizaje',name:'Alunizaje',desc:'Pósate en la luna sin estrellarte.'}
 ];
 
 /* ---------- Récords online (Supabase) ---------- */
@@ -66,7 +70,9 @@ const BOARDS={
   'memoria':{unit:'Rondas',what:'Rondas completadas en modo 1 jugador.'},
   'serpiente':{unit:'Puntos',what:'Fruta comida en modo 1 jugador.'},
   'paletas':{unit:'Racha',what:'Partidas ganadas seguidas contra la máquina.'},
-  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'}
+  'reversi':{unit:'Racha',what:'Victorias seguidas contra la máquina.',variants:[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']]},
+  'motos':{unit:'Racha',what:'Rondas ganadas seguidas contra la máquina.'},
+  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'}
 };
 const fmtScore=(gid,n)=>(BOARDS[gid].fmt||String)(n);
 async function rpc(fn,body){

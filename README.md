@@ -10,13 +10,17 @@ Colección de juegos retro sencillos que se juegan en el navegador, con estétic
 | 1 · Lógica y cuadrícula | Minas | 1 | ✅ |
 | 1 · Lógica y cuadrícula | Cuatro en línea | 1–2 | ✅ |
 | 1 · Lógica y cuadrícula | Memoria de colores | 1–2 | ✅ |
+| 1 · Lógica y cuadrícula | Reversi | 1–2 | ✅ |
 | 2 · Acción y reflejos | Serpiente | 1–2 | ✅ |
 | 2 · Acción y reflejos | Paletas | 1–2 | ✅ |
 | 2 · Acción y reflejos | Rompemuros | 1 | ✅ |
 | 2 · Acción y reflejos | Pájaro saltarín | 1 | ✅ |
+| 2 · Acción y reflejos | Motos de luz | 1–2 | ✅ |
+| 2 · Acción y reflejos | Rana | 1 | ✅ |
 | 3 · Arcade clásico | Invasores | 1 | ✅ |
 | 3 · Arcade clásico | Bloques | 1 | ✅ |
 | 3 · Arcade clásico | Rocas espaciales | 1 | ✅ |
+| 3 · Arcade clásico | Alunizaje | 1 | ✅ |
 
 ## Controles
 
@@ -41,7 +45,7 @@ Archivos: `manifest.webmanifest`, `sw.js` (service worker) e `iconos/`.
 Cada juego tiene un top 25 compartido por todos los jugadores (menú → **★ Récords online**). Al acabar una partida, si la puntuación entra en el top 25, la web pide un nombre (hasta 12 caracteres) y lo recuerda para la próxima vez.
 
 - En Minas cuenta el menor tiempo, con una tabla por nivel.
-- En Tres en raya, Cuatro en línea y Paletas cuenta la mejor racha de victorias seguidas contra la máquina (por nivel de dificultad). La racha se ofrece para guardar cuando se pierde.
+- En Tres en raya, Cuatro en línea, Reversi, Paletas y Motos de luz cuenta la mejor racha de victorias seguidas contra la máquina (por nivel de dificultad donde lo hay). La racha se ofrece para guardar cuando se pierde.
 - En Memoria de colores y Serpiente cuenta el modo de 1 jugador.
 
 Los récords se guardan en Supabase, en la tabla `arcade_records`. La web no accede a la tabla directamente: solo llama a dos funciones, `arcade_top` (leer el top 25) y `arcade_submit` (guardar). `arcade_submit` valida el juego, el nombre y la puntuación máxima, admite como mucho 30 envíos por minuto en total y conserva los 100 mejores de cada tabla. La clave que aparece en `js/nucleo.js` es la clave *publicable* de Supabase, pensada para ir en el navegador.

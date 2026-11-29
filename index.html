@@ -136,8 +136,8 @@ button{font:inherit;color:inherit}
 .tops .empty{display:block;text-align:center;border:0;color:var(--ph2)}
 @media(max-width:600px){.brand{font-size:15px}.screen{min-height:420px;font-size:20px}.screen h1{font-size:14px}.panel{justify-content:center}.help{text-align:center}.tg{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.cur{animation:none}}
-/* En móvil y pantallas táctiles no hay teclado: se oculta la ayuda de teclas */
-@media(max-width:600px),(hover:none) and (pointer:coarse){.help{display:none}.panel{justify-content:center}}
+/* En móvil y pantallas táctiles no hay teclado (se oculta la ayuda de teclas) y el efecto CRT va siempre activado */
+@media(max-width:600px),(hover:none) and (pointer:coarse){.help,#tCrt{display:none}.panel{justify-content:center}}
 </style>
 </head>
 <body>
@@ -166,17 +166,17 @@ button{font:inherit;color:inherit}
   </div>
 </main>
 <p class="foot">11 juegos retro hechos con HTML, CSS y JavaScript sin dependencias. Los récords se guardan solo en este navegador.</p>
-<script src="js/nucleo.js?v=4"></script>
-<script src="js/juegos/tres-en-raya.js?v=4"></script>
-<script src="js/juegos/minas.js?v=4"></script>
-<script src="js/juegos/cuatro-en-linea.js?v=4"></script>
-<script src="js/juegos/memoria.js?v=4"></script>
-<script src="js/juegos/serpiente.js?v=4"></script>
-<script src="js/juegos/paletas.js?v=4"></script>
-<script src="js/juegos/rompemuros.js?v=4"></script>
-<script src="js/juegos/pajaro.js?v=4"></script>
-<script src="js/juegos/invasores.js?v=4"></script>
-<script src="js/juegos/bloques.js?v=4"></script>
-<script src="js/juegos/rocas.js?v=4"></script>
+<script src="js/nucleo.js?v=5"></script>
+<script src="js/juegos/tres-en-raya.js?v=5"></script>
+<script src="js/juegos/minas.js?v=5"></script>
+<script src="js/juegos/cuatro-en-linea.js?v=5"></script>
+<script src="js/juegos/memoria.js?v=5"></script>
+<script src="js/juegos/serpiente.js?v=5"></script>
+<script src="js/juegos/paletas.js?v=5"></script>
+<script src="js/juegos/rompemuros.js?v=5"></script>
+<script src="js/juegos/pajaro.js?v=5"></script>
+<script src="js/juegos/invasores.js?v=5"></script>
+<script src="js/juegos/bloques.js?v=5"></script>
+<script src="js/juegos/rocas.js?v=5"></script>
 </body>
 </html>

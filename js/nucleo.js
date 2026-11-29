@@ -275,7 +275,10 @@ for(const b of document.querySelectorAll('[data-k]')){
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 const tSound=document.getElementById('tSound'),tCrt=document.getElementById('tCrt');
-function syncToggles(){tSound.setAttribute('aria-pressed',settings.sound);tCrt.setAttribute('aria-pressed',settings.crt);screen.classList.toggle('crt',settings.crt)}
+// En móvil (misma condición que en el CSS, que oculta el botón) el efecto CRT va siempre activado.
+const mobileView=matchMedia('(max-width:600px),(hover:none) and (pointer:coarse)');
+function syncToggles(){tSound.setAttribute('aria-pressed',settings.sound);tCrt.setAttribute('aria-pressed',settings.crt);screen.classList.toggle('crt',settings.crt||mobileView.matches)}
+mobileView.addEventListener('change',syncToggles);
 tSound.addEventListener('click',()=>{settings.sound=!settings.sound;store.set('sound',settings.sound);syncToggles();sfx('select')});
 tCrt.addEventListener('click',()=>{settings.crt=!settings.crt;store.set('crt',settings.crt);syncToggles()});
 

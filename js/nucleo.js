@@ -47,16 +47,23 @@ const GAMES=[
   {lvl:0,id:'cuatro-en-linea',name:'Cuatro en línea',desc:'Deja caer fichas y alinea cuatro.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:0,id:'memoria',name:'Memoria de colores',desc:'Repite la secuencia, cada vez más larga.',duo:1},
   {lvl:0,id:'reversi',name:'Reversi',desc:'Encierra las fichas rivales y dales la vuelta.',duo:1,rec:n=>`mejor racha ${n}`},
+  {lvl:0,id:'flota',name:'Hundir la flota',desc:'Agua, tocado y hundido.',duo:1,rec:n=>`mejor: ${n} disparos`},
+  {lvl:0,id:'cajas',name:'Cajas',desc:'Empuja cada caja a su sitio.',rec:n=>`${n} niveles resueltos`},
+  {lvl:0,id:'codigo',name:'Código',desc:'Descifra la combinación de colores.'},
   {lvl:1,id:'serpiente',name:'Serpiente',desc:'Come, crece y no te muerdas. Duelo a dos.',duo:1},
   {lvl:1,id:'paletas',name:'Paletas',desc:'El tenis de mesa de toda la vida.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:1,id:'rompemuros',name:'Rompemuros',desc:'Pelota, pala y un muro de ladrillos.'},
   {lvl:1,id:'pajaro',name:'Pájaro saltarín',desc:'Aletea entre las tuberías.'},
   {lvl:1,id:'motos',name:'Motos de luz',desc:'Deja tu estela y encierra al rival.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:1,id:'rana',name:'Rana',desc:'Cruza la carretera y el río.'},
+  {lvl:1,id:'artilleria',name:'Artillería',desc:'Ángulo, potencia y viento: acierta al rival.',duo:1,rec:n=>`mejor racha ${n}`},
   {lvl:2,id:'invasores',name:'Invasores',desc:'Oleadas de alienígenas en formación.'},
   {lvl:2,id:'bloques',name:'Bloques',desc:'Encaja piezas y completa líneas.'},
   {lvl:2,id:'rocas',name:'Rocas espaciales',desc:'Gira, dispara y esquiva.'},
-  {lvl:2,id:'alunizaje',name:'Alunizaje',desc:'Pósate en la luna sin estrellarte.'}
+  {lvl:2,id:'alunizaje',name:'Alunizaje',desc:'Pósate en la luna sin estrellarte.'},
+  {lvl:2,id:'misiles',name:'Defensa de misiles',desc:'Protege las ciudades del bombardeo.'},
+  {lvl:2,id:'ciempies',name:'Ciempiés',desc:'Dispara al ciempiés entre las setas.'},
+  {lvl:2,id:'laberinto',name:'Laberinto',desc:'Recoge los puntos y esquiva los virus.'}
 ];
 
 /* ---------- Récords online (Supabase) ---------- */
@@ -72,7 +79,10 @@ const BOARDS={
   'paletas':{unit:'Racha',what:'Partidas ganadas seguidas contra la máquina.'},
   'reversi':{unit:'Racha',what:'Victorias seguidas contra la máquina.',variants:[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']]},
   'motos':{unit:'Racha',what:'Rondas ganadas seguidas contra la máquina.'},
-  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'}
+  'flota':{unit:'Disparos',asc:true,what:'Menos disparos para hundir la flota de la máquina.'},
+  'codigo':{unit:'Puntos',what:'Más puntos cuantos menos intentos por código.'},
+  'artilleria':{unit:'Racha',what:'Rondas ganadas seguidas contra la máquina.'},
+  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
 };
 const fmtScore=(gid,n)=>(BOARDS[gid].fmt||String)(n);
 async function rpc(fn,body){

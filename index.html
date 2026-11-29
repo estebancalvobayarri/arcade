@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retrocade · juegos retro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, nostálgico, de salón recreativo casero
+   IDEA: un ordenador doméstico de los 80, carcasa de plástico beige, monitor CRT de fósforo verde
+   PICTURE: la propia pantalla CRT es el juego/menú; debajo, la cruceta y los botones A/B
+   COLOUR and TYPE: pared tostada, carcasa masilla, pantalla verde fósforo con ámbar, franjas rojo-naranja-amarillo; Press Start 2P + VT323
+   LAYOUT: una máquina centrada: placa con marca, monitor, panel de control */
+:root{color-scheme:light;--wall:#c4b796;--case:#ebe3ce;--case2:#d9cfb3;--edge:#a99b77;--ink:#2a2620;--scr:#0b1711;--ph:#8ef5a0;--ph2:#4fbf6a;--dim:#2c5236;--amb:#ffc857;--red:#d6452f;--org:#ef8a2a;--yel:#f2c230;--plastic:#3a352d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(circle at 50% 0,#d3c7a8,var(--wall) 70%) fixed;color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit}
+.machine{max-width:900px;margin:clamp(12px,3vw,40px) auto;padding:clamp(12px,2.5vw,26px);background:linear-gradient(180deg,var(--case),var(--case2));border-radius:20px;box-shadow:0 2px 0 #fff8 inset,0 -6px 0 var(--edge) inset,0 24px 40px -18px #3a2f1a99}
+.plate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:2px 4px 16px}
+.brand{font:20px/1 'Press Start 2P',monospace;letter-spacing:1px;margin:0}
+.stripes{display:flex;flex-direction:column;gap:3px;width:64px}
+.stripes i{height:5px;border-radius:2px}
+.tg{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--case2);box-shadow:0 2px 0 var(--edge);cursor:pointer;font-size:15px}
+.tog::before{content:'';width:10px;height:10px;border-radius:50%;background:#7a6f58}
+.tog[aria-pressed=true]::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+.tog:focus-visible,.pad button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bezel{background:linear-gradient(160deg,#4a443a,var(--plastic));padding:clamp(10px,2vw,20px);border-radius:16px;box-shadow:0 3px 0 #0005 inset}
+.screen{position:relative;min-height:500px;padding:clamp(14px,2.5vw,26px);border-radius:22px;background:radial-gradient(ellipse at 50% 35%,#14291d,var(--scr) 75%);color:var(--ph);font:22px/1.25 'VT323',monospace;text-shadow:0 0 6px #8ef5a066;overflow:hidden}
+.screen.crt::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:9;border-radius:inherit;background:repeating-linear-gradient(180deg,#0004 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 58%,#0007)}
+.screen h1{font:18px/1.3 'Press Start 2P',monospace;color:var(--amb);margin:0 0 6px}
+.screen h2{font:13px/1.5 'Press Start 2P',monospace;color:var(--amb);margin:22px 0 10px;opacity:.85}
+.cur{animation:bl 1s steps(1) infinite;margin-left:6px}
+@keyframes bl{50%{opacity:0}}
+.hint{margin:0;color:var(--ph2)}
+.carts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.cart{width:100%;height:100%;text-align:left;background:transparent;border:2px solid var(--ph2);color:var(--ph);padding:10px 12px;border-radius:6px;cursor:pointer;display:grid;gap:4px;align-content:start;text-shadow:inherit}
+.cart b{font:13px/1.4 'Press Start 2P',monospace}
+.cart small{font-size:19px;line-height:1.1;color:var(--ph2)}
+.cart i{font-style:normal;font-size:18px;color:var(--amb)}
+.cart:not([disabled]):hover,.cart:not([disabled]):focus-visible{background:var(--ph);color:var(--scr);text-shadow:none;outline:none}
+.cart:not([disabled]):hover *,.cart:not([disabled]):focus-visible *{color:var(--scr)}
+.cart[disabled]{border-style:dashed;border-color:var(--dim);color:#5f9a6e;cursor:default;text-shadow:none}
+.cart[disabled] small,.cart[disabled] i{color:#4a7d58}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px}
+.gbar h1{font-size:15px;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
+.stats b{color:var(--amb);font-weight:400;margin-left:6px}
+.btn,.back,.seg button{min-height:44px;padding:0 14px;background:transparent;border:2px solid var(--ph2);border-radius:6px;color:var(--ph);cursor:pointer;text-shadow:inherit}
+.btn:hover,.btn:focus-visible,.back:hover,.back:focus-visible,.seg button:focus-visible{background:var(--ph);color:var(--scr);outline:none;text-shadow:none}
+.stage{position:relative;display:grid;justify-items:center;gap:12px;min-height:380px}
+.ttt{display:grid;justify-items:center;gap:14px;width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.seg{display:flex}
+.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.seg button[aria-pressed=true]{background:var(--ph2);color:var(--scr);text-shadow:none}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,330px);aspect-ratio:1}
+.cell{background:#8ef5a00d;border:2px solid var(--ph2);border-radius:6px;font:clamp(28px,8vw,50px)/1 'Press Start 2P',monospace;color:var(--ph);cursor:pointer;text-shadow:0 0 10px currentColor}
+.cell.o{color:var(--amb)}
+.cell.win{background:var(--ph);color:var(--scr);text-shadow:none}
+.cell:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.msg{margin:0;min-height:1.3em;text-align:center}
+.pit{position:relative;width:min(100%,460px);aspect-ratio:1;border:2px solid var(--ph2);border-radius:4px;touch-action:none}
+.pit canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ov{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;text-align:center;background:#060e0ad9}
+.ov h3{font:16px/1.4 'Press Start 2P',monospace;color:var(--amb);margin:0 0 4px}
+.ov p{margin:0;max-width:34ch}.ov div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;padding:22px 8px 6px}
+.pad{display:flex;align-items:center;gap:28px}
+.dpad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+.dpad button,.ab button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dpad button{background:var(--plastic);color:#d9cfb3;font-size:18px;box-shadow:0 4px 0 #1d1a15}
+.dpad button:active,.ab button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a15}
+.dpad [data-k=up]{grid-area:1/2;border-radius:8px 8px 0 0}.dpad [data-k=left]{grid-area:2/1;border-radius:8px 0 0 8px}
+.dpad [data-k=right]{grid-area:2/3;border-radius:0 8px 8px 0}.dpad [data-k=down]{grid-area:3/2;border-radius:0 0 8px 8px}
+.dpad span{grid-area:2/2;background:var(--plastic)}
+.ab{display:flex;gap:16px;align-items:flex-end}
+.ab label{display:grid;justify-items:center;gap:6px;font:13px 'Press Start 2P',monospace}
+.ab button{width:60px;height:60px;border-radius:50%;background:var(--red);box-shadow:0 4px 0 #8e2a1b}
+.ab .b button{width:52px;height:52px;background:var(--org);box-shadow:0 4px 0 #9a5414}
+.help{margin:0;max-width:36ch;font-size:15px;color:#4a4335}
+.help kbd{font:13px 'Press Start 2P',monospace;background:var(--case2);padding:2px 5px;border-radius:4px;box-shadow:0 2px 0 var(--edge)}
+.foot{max-width:900px;margin:0 auto 32px;padding:0 20px;font-size:15px;color:#4a4335;text-align:center}
+@media(max-width:600px){.brand{font-size:15px}.screen{min-height:420px;font-size:20px}.screen h1{font-size:14px}.panel{justify-content:center}.help{text-align:center}.tg{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}}
+</style>
+</head>
+<body>
+<main class="machine">
+  <header class="plate">
+    <div class="stripes" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--org)"></i><i style="background:var(--yel)"></i></div>
+    <p class="brand">RETROCADE</p>
+    <div class="tg">
+      <button class="tog" id="tSound" aria-pressed="true">Sonido</button>
+      <button class="tog" id="tCrt" aria-pressed="true">Efecto CRT</button>
+    </div>
+  </header>
+  <div class="bezel"><section class="screen crt" id="screen" aria-live="off"></section></div>
+  <div class="panel">
+    <div class="pad">
+      <div class="dpad" aria-label="Cruceta">
+        <button data-k="up" aria-label="Arriba">▲</button><button data-k="left" aria-label="Izquierda">◀</button><span></span>
+        <button data-k="right" aria-label="Derecha">▶</button><button data-k="down" aria-label="Abajo">▼</button>
+      </div>
+      <div class="ab">
+        <label class="b"><button data-k="b" aria-label="B: volver al menú"></button>B</label>
+        <label><button data-k="a" aria-label="A: acción"></button>A</label>
+      </div>
+    </div>
+    <p class="help">Teclado: <kbd>←↑↓→</kbd> o <kbd>WASD</kbd> para moverte, <kbd>Espacio</kbd> = A, <kbd>Esc</kbd> = B (menú). A dobles, J1 usa <kbd>WASD</kbd> o la cruceta y J2 las <kbd>flechas</kbd>; en el móvil, cada uno desliza en su mitad del tablero.</p>
+  </div>
+</main>
+<p class="foot">2 de 11 juegos listos. Los récords se guardan solo en este navegador.</p>
+<script>
+{
+const screen=document.getElementById('screen');
+const store={get(k,d){try{const v=localStorage.getItem('rc:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rc:'+k,JSON.stringify(v))}catch(e){}}};
+const settings={sound:store.get('sound',true),crt:store.get('crt',true)};
+
+/* ---------- Sonido chiptune (Web Audio) ---------- */
+const SOUNDS={move:[[440,.04]],select:[[660,.06],[990,.09]],place:[[520,.07]],cpu:[[330,.07]],win:[[523,.09],[659,.09],[784,.09],[1047,.2]],lose:[[392,.14],[330,.14],[262,.3,'sawtooth']],draw:[[440,.1],[0,.05],[440,.1]],eat:[[880,.04],[1320,.06]],die:[[220,.12,'sawtooth'],[150,.3,'sawtooth']],pause:[[600,.05],[400,.05]]};
+let ac=null;
+function sfx(name){
+  if(!settings.sound)return;
+  try{
+    if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    let t=ac.currentTime;
+    for(const [f,d,type] of SOUNDS[name]||[]){
+      if(f){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+      t+=d;
+    }
+  }catch(e){}
+}
+
+/* ---------- Bucle de juego ---------- */
+function makeLoop(step){
+  let raf=0,last=0,on=false;
+  function frame(t){if(!on)return;const dt=last?Math.min(100,t-last):0;last=t;step(dt);raf=requestAnimationFrame(frame)}
+  return{start(){if(on)return;on=true;last=0;raf=requestAnimationFrame(frame)},stop(){on=false;cancelAnimationFrame(raf)}};
+}
+
+/* ---------- Catálogo ---------- */
+const LEVELS=['Nivel 1 · Lógica y cuadrícula','Nivel 2 · Acción y reflejos','Nivel 3 · Arcade clásico'];
+const GAMES=[
+  {lvl:0,id:'tres-en-raya',name:'Tres en raya',desc:'Contra la máquina o a dos jugadores.',duo:1,make:makeTTT},
+  {lvl:0,name:'Minas',desc:'Despeja el campo sin pisar ninguna.'},
+  {lvl:0,name:'Cuatro en línea',desc:'Deja caer fichas y alinea cuatro.',duo:1},
+  {lvl:0,name:'Memoria de colores',desc:'Repite la secuencia, cada vez más larga.',duo:1},
+  {lvl:1,id:'serpiente',name:'Serpiente',desc:'Come, crece y no te muerdas. Duelo a dos.',duo:1,make:makeSnake},
+  {lvl:1,name:'Paletas',desc:'El tenis de mesa de toda la vida.',duo:1},
+  {lvl:1,name:'Rompemuros',desc:'Pelota, pala y un muro de ladrillos.'},
+  {lvl:1,name:'Pájaro saltarín',desc:'Aletea entre las tuberías.'},
+  {lvl:2,name:'Invasores',desc:'Oleadas de alienígenas en formación.'},
+  {lvl:2,name:'Bloques',desc:'Encaja piezas y completa líneas.'},
+  {lvl:2,name:'Rocas espaciales',desc:'Gira, dispara y esquiva.'}
+];
+
+/* ---------- Pantallas y rutas (#inicio, #tres-en-raya, #serpiente) ---------- */
+let cur=null,curKey=null;
+function go(id){if(location.hash.slice(1)!==id)location.hash=id;route()}
+function route(){
+  const h=location.hash.slice(1);
+  const g=GAMES.find(x=>x.id&&x.id===h);
+  const key=g?g.id:'inicio';
+  if(key===curKey)return;
+  curKey=key;
+  if(cur){cur.destroy();cur=null}
+  if(g)openGame(g);else showMenu();
+}
+function showMenu(){
+  screen.innerHTML=`<div class="menu"><h1>Elige un juego<span class="cur" aria-hidden="true">▮</span></h1><p class="hint">Mueve con la cruceta y pulsa A, o haz clic.</p>${LEVELS.map((l,li)=>`<h2>${l}</h2><ul class="carts">${GAMES.filter(g=>g.lvl===li).map(g=>`<li><button class="cart" ${g.make?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · ${g.make?`récord ${Number(store.get('rec:'+g.id,0))||0} · Jugar ▶`:'Próximamente'}</i></button></li>`).join('')}</ul>`).join('')}</div>`;
+  for(const b of screen.querySelectorAll('.cart[data-id]'))b.addEventListener('click',()=>{sfx('select');go(b.dataset.id)});
+  const first=screen.querySelector('.cart[data-id]');if(first)first.focus({preventScroll:true});
+}
+function menuKey(k){
+  const list=[...screen.querySelectorAll('.cart[data-id]')];if(!list.length)return;
+  let i=list.indexOf(document.activeElement);
+  if(k==='a'||k==='start'){(list[i]||list[0]).click();return}
+  const d=(k==='up'||k==='left')?-1:1;
+  i=i<0?0:(i+d+list.length)%list.length;
+  list[i].focus({preventScroll:true});sfx('move');
+}
+function openGame(g){
+  screen.innerHTML=`<div class="gbar"><button class="back">◀ Menú</button><h1>${g.name}</h1><div class="stats" aria-live="polite"></div></div><div class="stage"></div>`;
+  const stage=screen.querySelector('.stage'),statsEl=screen.querySelector('.stats');
+  screen.querySelector('.back').addEventListener('click',()=>go('inicio'));
+  const api={
+    stage,sfx,store,back:()=>go('inicio'),
+    setStats(rows){statsEl.textContent='';for(const [l,v] of rows){const s=document.createElement('span'),b=document.createElement('b');s.textContent=l;b.textContent=v;s.append(b);statsEl.append(s)}},
+    overlay(title,lines,btns){
+      api.hideOverlay();
+      const o=document.createElement('div');o.className='ov';
+      const h=document.createElement('h3');h.textContent=title;o.append(h);
+      for(const t of lines){const p=document.createElement('p');p.textContent=t;o.append(p)}
+      const row=document.createElement('div');
+      for(const [t,f] of btns){const b=document.createElement('button');b.className='btn';b.textContent=t;b.addEventListener('click',f);row.append(b)}
+      o.append(row);stage.append(o);
+      const fb=row.querySelector('button');if(fb)fb.focus({preventScroll:true});
+    },
+    hideOverlay(){const o=stage.querySelector('.ov');if(o)o.remove()}
+  };
+  cur=g.make(api);
+}
+
+/* ---------- Entrada: teclado, cruceta y botones ---------- */
+// Cada tecla lleva su jugador: 1 = WASD, 2 = flechas, 0 = común (cruceta, Espacio, Esc).
+// Los juegos de un jugador ignoran el número; los de dobles lo usan para saber quién mueve.
+const KEYMAP={KeyW:['up',1],KeyS:['down',1],KeyA:['left',1],KeyD:['right',1],ArrowUp:['up',2],ArrowDown:['down',2],ArrowLeft:['left',2],ArrowRight:['right',2],Space:['a',0],KeyP:['a',0],Enter:['start',0],Escape:['b',0]};
+function press(k,p=0){
+  if(k==='b'){if(cur){sfx('move');go('inicio')}return}
+  if(cur)cur.onKey(k,p);else menuKey(k);
+}
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const m=KEYMAP[e.code];if(!m)return;
+  const ae=document.activeElement;
+  if((e.code==='Space'||e.code==='Enter')&&ae&&ae.tagName==='BUTTON')return; // el botón enfocado ya hace clic
+  e.preventDefault();press(m[0],m[1]);
+});
+for(const b of document.querySelectorAll('[data-k]')){
+  b.addEventListener('pointerdown',e=>{e.preventDefault();press(b.dataset.k,0)});
+  b.addEventListener('click',e=>{if(e.detail===0)press(b.dataset.k,0)});
+}
+const tSound=document.getElementById('tSound'),tCrt=document.getElementById('tCrt');
+function syncToggles(){tSound.setAttribute('aria-pressed',settings.sound);tCrt.setAttribute('aria-pressed',settings.crt);screen.classList.toggle('crt',settings.crt)}
+tSound.addEventListener('click',()=>{settings.sound=!settings.sound;store.set('sound',settings.sound);syncToggles();sfx('select')});
+tCrt.addEventListener('click',()=>{settings.crt=!settings.crt;store.set('crt',settings.crt);syncToggles()});
+
+/* ================= JUEGO 1: TRES EN RAYA ================= */
+function makeTTT(api){
+  const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let mode='cpu',diff='dificil',b,turn,over,starter='X',sc={X:0,O:0,E:0},streak=0,timer=0,sel=4;
+  const best=()=>Number(api.store.get('rec:tres-en-raya',0))||0;
+  api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">1 jugador</button><button data-v="2p">2 jugadores</button></div><div class="seg" data-g="diff"><button data-v="facil">Fácil</button><button data-v="dificil">Difícil</button></div></div><div class="board">${'<button class="cell"></button>'.repeat(9)}</div><p class="msg" aria-live="polite"></p><button class="btn again" hidden>Otra partida</button></div>`;
+  const cells=[...api.stage.querySelectorAll('.cell')],msg=api.stage.querySelector('.msg'),again=api.stage.querySelector('.again');
+  const segs=[...api.stage.querySelectorAll('.seg')],diffSeg=segs[1];
+  const winner=bb=>{for(const l of LINES){const [x,y,z]=l;if(bb[x]&&bb[x]===bb[y]&&bb[x]===bb[z])return{p:bb[x],l}}return null};
+  function syncOpts(){for(const s of segs){const v=s.dataset.g==='mode'?mode:diff;for(const x of s.children)x.setAttribute('aria-pressed',x.dataset.v===v)}diffSeg.style.visibility=mode==='cpu'?'visible':'hidden'}
+  function stats(){const n=mode==='cpu'?['Tú','CPU']:['J1','J2'];api.setStats([[n[0],sc.X],[n[1],sc.O],['Empates',sc.E]].concat(mode==='cpu'?[['Racha',streak],['Récord',best()]]:[]))}
+  function draw(w){cells.forEach((c,i)=>{c.textContent=b[i]||'';c.className='cell'+(b[i]==='O'?' o':'')+(w&&w.l.includes(i)?' win':'');c.setAttribute('aria-label',`Casilla ${i+1}: ${b[i]||'vacía'}`)})}
+  function say(){if(!over)msg.textContent=mode==='cpu'?(turn==='X'?'Tu turno (X)':'La máquina piensa…'):`Turno de ${turn==='X'?'J1 (X)':'J2 (O)'}`}
+  function newGame(){
+    clearTimeout(timer);b=Array(9).fill(null);over=false;turn=starter;starter=starter==='X'?'O':'X';
+    again.hidden=true;draw();say();
+    if(mode==='cpu'&&turn==='O')timer=setTimeout(cpu,500);else cells[sel].focus({preventScroll:true});
+  }
+  function play(i){
+    if(over||b[i])return;
+    b[i]=turn;api.sfx(mode==='cpu'&&turn==='O'?'cpu':'place');
+    const w=winner(b);
+    if(w||b.every(Boolean))return end(w);
+    turn=turn==='X'?'O':'X';draw();say();
+    if(mode==='cpu'&&turn==='O')timer=setTimeout(cpu,420);
+  }
+  function end(w){
+    over=true;draw(w);
+    if(!w){sc.E++;msg.textContent='Empate.';api.sfx('draw')}
+    else{
+      sc[w.p]++;
+      if(mode==='2p'){msg.textContent=`¡Gana ${w.p==='X'?'J1':'J2'}!`;api.sfx('win')}
+      else if(w.p==='X'){streak++;if(streak>best())api.store.set('rec:tres-en-raya',streak);msg.textContent=`¡Has ganado! Racha: ${streak}`;api.sfx('win')}
+      else{streak=0;msg.textContent='Gana la máquina.';api.sfx('lose')}
+    }
+    stats();again.hidden=false;again.focus({preventScroll:true});
+  }
+  function minimax(bb,p,d){
+    const w=winner(bb);if(w)return{s:w.p==='O'?10-d:d-10};
+    if(bb.every(Boolean))return{s:0};
+    let bestM={s:p==='O'?-1e9:1e9,i:-1};
+    for(let k=0;k<9;k++){if(bb[k])continue;bb[k]=p;const r=minimax(bb,p==='O'?'X':'O',d+1);bb[k]=null;if(p==='O'?r.s>bestM.s:r.s<bestM.s)bestM={s:r.s,i:k}}
+    return bestM;
+  }
+  function cpu(){
+    if(over)return;
+    const free=b.map((v,k)=>v?-1:k).filter(k=>k>=0);
+    const i=(diff==='facil'&&Math.random()<.7)?free[Math.floor(Math.random()*free.length)]:minimax(b,'O',0).i;
+    play(i);if(!over)cells[sel].focus({preventScroll:true});
+  }
+  cells.forEach((c,i)=>c.addEventListener('click',()=>{if(mode==='cpu'&&turn==='O')return;sel=i;play(i)}));
+  again.addEventListener('click',newGame);
+  for(const s of segs)for(const x of s.children)x.addEventListener('click',()=>{
+    if(s.dataset.g==='mode'){if(mode===x.dataset.v)return;mode=x.dataset.v;sc={X:0,O:0,E:0};streak=0}else diff=x.dataset.v;
+    api.sfx('select');starter='X';syncOpts();stats();newGame();
+  });
+  syncOpts();stats();newGame();
+  return{
+    onKey(k){
+      if(k==='a'||k==='start'){if(over)newGame();else if(!(mode==='cpu'&&turn==='O'))play(sel);return}
+      const r=Math.floor(sel/3),c=sel%3;
+      if(k==='up'&&r>0)sel-=3;if(k==='down'&&r<2)sel+=3;if(k==='left'&&c>0)sel--;if(k==='right'&&c<2)sel++;
+      cells[sel].focus({preventScroll:true});api.sfx('move');
+    },
+    destroy(){clearTimeout(timer)}
+  };
+}
+
+/* ================= JUEGO 2: SERPIENTE ================= */
+function makeSnake(api){
+  const N=20,DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+  const SKINS=[{name:'J1',head:'#8ef5a0',body:'#4fbf6a',core:'#3a9452'},{name:'J2',head:'#ffe09a',body:'#e0a53a',core:'#a8761c'}];
+  api.stage.innerHTML='<div class="pit"><canvas role="img" aria-label="Tablero de la serpiente"></canvas></div>';
+  const pit=api.stage.querySelector('.pit'),cv=pit.querySelector('canvas'),cx=cv.getContext('2d');
+  let snakes=[],food=null,step,acc,lvl,state='ready',players=1,wins=[0,0],dead=null;
+  const rec=()=>Number(api.store.get('rec:serpiente',0))||0;
+  function mk(x,y,d,skin){return{body:[0,1,2].map(i=>({x:x-d.x*i,y:y-d.y*i})),dir:d,queue:[],score:0,skin}}
+  function reset(){
+    snakes=players===1?[mk(9,10,DIRS.right,0)]:[mk(5,6,DIRS.right,0),mk(14,13,DIRS.left,1)];
+    step=150;acc=0;lvl=1;dead=null;place();stats();
+  }
+  function place(){
+    const free=[];
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!snakes.some(s=>s.body.some(c=>c.x===x&&c.y===y)))free.push({x,y});
+    food=free[Math.floor(Math.random()*free.length)]||null;
+  }
+  function stats(){
+    if(players===1)api.setStats([['Puntos',snakes[0].score],['Récord',rec()],['Nivel',lvl]]);
+    else api.setStats([['J1',snakes[0].score],['J2',snakes[1].score],['Rondas',`${wins[0]}–${wins[1]}`]]);
+  }
+  function steer(s,k){
+    const d=DIRS[k],last=s.queue.length?s.queue[s.queue.length-1]:s.dir;
+    if(!d||(d.x===-last.x&&d.y===-last.y)||d===last)return;
+    if(s.queue.length<3)s.queue.push(d);
+  }
+  function tick(){
+    for(const s of snakes){
+      if(s.queue.length)s.dir=s.queue.shift();
+      s.next={x:s.body[0].x+s.dir.x,y:s.body[0].y+s.dir.y};
+      s.eat=!!food&&s.next.x===food.x&&s.next.y===food.y;
+    }
+    // la cola se mueve a la vez que la cabeza, salvo si la serpiente come
+    const bodies=snakes.map(s=>s.eat?s.body:s.body.slice(0,-1));
+    const hits=p=>bodies.some(b=>b.some(c=>c.x===p.x&&c.y===p.y));
+    const d=snakes.map(s=>{const h=s.next;return h.x<0||h.y<0||h.x>=N||h.y>=N||hits(h)||snakes.some(o=>o!==s&&o.next.x===h.x&&o.next.y===h.y)});
+    if(d.some(Boolean))return finish(d);
+    let ate=false;
+    for(const s of snakes){s.body.unshift(s.next);if(s.eat){s.score++;ate=true}else s.body.pop()}
+    if(ate){api.sfx('eat');step=Math.max(65,step-4);lvl=1+Math.floor(Math.max(...snakes.map(s=>s.score))/5);place();stats()}
+  }
+  const overBtns=()=>[['Otra vez',start],['Cambiar modo',intro],['Menú',api.back]];
+  function finish(d){
+    state='over';dead=d;loop.stop();api.sfx('die');draw();
+    if(players===1){
+      const s=snakes[0].score,r=rec(),nr=s>r;if(nr)api.store.set('rec:serpiente',s);
+      stats();api.overlay('Fin de partida',[`Puntos: ${s}`,nr?'¡Nuevo récord!':`Récord: ${r}`],overBtns());return;
+    }
+    let title,line;
+    if(d[0]&&d[1]){title='¡Empate!';line='Las dos serpientes se han estrellado a la vez.'}
+    else{const w=d[0]?1:0;wins[w]++;title=`¡Gana ${SKINS[w].name}!`;line=`${SKINS[1-w].name} se ha estrellado.`}
+    stats();
+    api.overlay(title,[line,`Fruta: J1 ${snakes[0].score} · J2 ${snakes[1].score}`,`Rondas: J1 ${wins[0]} – ${wins[1]} J2`],overBtns());
+  }
+  function start(){reset();state='play';api.hideOverlay();loop.start()}
+  function choose(n){if(n!==players){players=n;wins=[0,0]}start()}
+  function intro(){
+    state='ready';reset();draw();
+    api.overlay('Serpiente',['Come fruta para crecer. No choques con los muros ni con ninguna serpiente.','A dobles: J1 (verde) con WASD o la cruceta, J2 (ámbar) con las flechas. Gana quien sobreviva.'],[['1 jugador',()=>choose(1)],['2 jugadores',()=>choose(2)]]);
+  }
+  function pause(){state='pause';loop.stop();api.sfx('pause');api.overlay('Pausa',['Pulsa A o Espacio para seguir.'],[['Seguir',resume],['Menú',api.back]])}
+  function resume(){api.hideOverlay();state='play';acc=0;loop.start()}
+  function draw(){
+    const W=cv.width,c=W/N;if(!W)return;
+    cx.fillStyle='#0b1711';cx.fillRect(0,0,W,W);
+    cx.fillStyle='#1f3a29';const dot=Math.max(1,c*.1);
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)cx.fillRect((x+.5)*c-dot/2,(y+.5)*c-dot/2,dot,dot);
+    if(food){
+      cx.fillStyle='#ff9a3c';cx.fillRect(food.x*c+c*.18,food.y*c+c*.3,c*.64,c*.58);cx.fillRect(food.x*c+c*.28,food.y*c+c*.22,c*.44,c*.74);
+      cx.fillStyle='#8ef5a0';cx.fillRect(food.x*c+c*.5,food.y*c+c*.06,c*.22,c*.16);
+    }
+    snakes.forEach((s,si)=>{
+      const k=SKINS[s.skin],isDead=dead&&dead[si];
+      s.body.forEach((p,i)=>{
+        cx.fillStyle=i?k.body:(isDead?'#ff5a4a':k.head);cx.fillRect(p.x*c+c*.06,p.y*c+c*.06,c*.88,c*.88);
+        if(i){cx.fillStyle=k.core;cx.fillRect(p.x*c+c*.32,p.y*c+c*.32,c*.36,c*.36)}
+      });
+      const h=s.body[0],mx=h.x*c+c/2,my=h.y*c+c/2,e=c*.18,f=c*.16,sd=c*.2;
+      cx.fillStyle='#0b1711';
+      for(const sg of[-1,1])cx.fillRect(mx+s.dir.x*f-s.dir.y*sd*sg-e/2,my+s.dir.y*f+s.dir.x*sd*sg-e/2,e,e);
+    });
+  }
+  function size(){const r=pit.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);draw()}
+  const loop=makeLoop(dt=>{acc+=dt;while(acc>=step&&state==='play'){acc-=step;tick()}if(state==='play')draw()});
+  const ro=new ResizeObserver(size);ro.observe(pit);
+  let t0=null;
+  pit.addEventListener('touchstart',e=>{const t=e.touches[0];t0={x:t.clientX,y:t.clientY}},{passive:true});
+  pit.addEventListener('touchend',e=>{
+    if(!t0)return;
+    const t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y,r=pit.getBoundingClientRect();
+    const p=t0.x<r.left+r.width/2?1:2;t0=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24){if(state==='pause')resume();return}
+    onKey(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'),p);
+  });
+  const onVis=()=>{if(document.hidden&&state==='play')pause()};
+  document.addEventListener('visibilitychange',onVis);
+  function onKey(k,p){
+    if(state==='play'){
+      if(DIRS[k])steer(snakes[players===2&&p===2?1:0],k);
+      else if(k==='a'||k==='start')pause();
+      return;
+    }
+    // fuera de partida, la cruceta recorre los botones del cartel y A pulsa el elegido
+    const bs=[...api.stage.querySelectorAll('.ov button')];if(!bs.length)return;
+    let i=bs.indexOf(document.activeElement);
+    if(k==='a'||k==='start'){(bs[i]||bs[0]).click();return}
+    i=i<0?0:(i+((k==='up'||k==='left')?-1:1)+bs.length)%bs.length;
+    bs[i].focus({preventScroll:true});api.sfx('move');
+  }
+  intro();size();
+  return{onKey,destroy(){loop.stop();ro.disconnect();document.removeEventListener('visibilitychange',onVis)}};
+}
+
+syncToggles();
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

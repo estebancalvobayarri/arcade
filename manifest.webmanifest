@@ -1,7 +1,7 @@
 {
   "name": "Retrocade · juegos retro",
   "short_name": "Retrocade",
-  "description": "15 juegos retro sencillos con estética de ordenador de los 80, a 1 o 2 jugadores y con récords online.",
+  "description": "Juegos retro sencillos con estética de ordenador de los 80, a 1 o 2 jugadores y con récords online.",
   "lang": "es",
   "id": "./",
   "start_url": "./#inicio",

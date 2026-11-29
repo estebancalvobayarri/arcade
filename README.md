@@ -1,6 +1,6 @@
 # Retrocade
 
-Colección de juegos retro sencillos que se juegan en el navegador, con estética de ordenador doméstico de los 80 (monitor CRT de fósforo verde).
+Colección de juegos retro sencillos que se juegan en el navegador, en https://retrocade.app, con estética de ordenador doméstico de los 80 (monitor CRT de fósforo verde).
 
 ## Juegos
 
@@ -58,7 +58,7 @@ delete from public.arcade_records where name = 'Tramposo';
 
 ## Estructura
 
-HTML, CSS y JavaScript sin dependencias ni paso de compilación (solo dos fuentes de Google Fonts: Press Start 2P y VT323).
+HTML, CSS y JavaScript sin librerías ni paso de compilación. Solo usa dos servicios externos: Google Fonts (fuentes Press Start 2P y VT323) y Supabase (récords online).
 
 ```
 index.html            carcasa, estilos y carga de scripts

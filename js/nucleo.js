@@ -150,7 +150,7 @@ function route(){
   const g=GAMES.find(x=>x.id===h&&RC.make[x.id]);
   const key=g?g.id:h==='records'?'records':'inicio';
   if(key===curKey)return;
-  curKey=key;
+  curKey=key;document.body.dataset.view=key==='inicio'?'inicio':'juego';
   if(cur){try{cur.destroy&&cur.destroy()}catch(e){}cur=null}
   if(curApi){curApi._clean.forEach(f=>{try{f()}catch(e){}});curApi=null}
   held.clear();RC.boardKey=null;

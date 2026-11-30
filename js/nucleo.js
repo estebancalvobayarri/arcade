@@ -200,10 +200,27 @@ function route(){
 // El menú agrupa los juegos por nivel en desplegables; solo puede haber uno abierto a la vez.
 // Se recuerda el nivel abierto y, al volver de un juego, se enfoca ese juego.
 let lastGame=null;
+// Juego de la semana: cambia cada lunes (hora local). Los juegos salen en un orden aleatorio pero fijo
+// (igual para todos los jugadores): cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo.
+const WEEK0=Date.UTC(2026,10,30); // lunes 30-11-2026, primera semana
+function weekGame(){
+  const list=GAMES.filter(g=>RC.make[g.id]);if(!list.length)return null;
+  const now=new Date(),w=Math.max(0,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-WEEK0)/864e5/7));
+  const order=c=>{let s=(c+1)*2654435761>>>0;const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296,a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const n=list.length,c=Math.floor(w/n),a=order(c);
+  // que no se repita el mismo juego dos semanas seguidas al empezar una vuelta nueva
+  if(c>0&&a[0]===order(c-1)[n-1])[a[0],a[1]]=[a[1],a[0]];
+  const now0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),left=7-Math.round((now0-WEEK0)/864e5)%7;
+  return{g:a[w%n],left};
+}
+function weekBox(){
+  const wk=weekGame();if(!wk)return '';const {g,left}=wk;
+  return `<button class="cart semana" data-id="${g.id}"><span class="tag">★ Juego de la semana</span><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · Jugar ▶</i><span class="cambio">${left===1?'Cambia mañana':`Cambia en ${left} días`}</span></button>`;
+}
 function showMenu(){
   const openLvl=Number(store.get('menuNivel',-1));
   const cart=g=>{const ok=!!RC.make[g.id],n=Number(store.get('rec:'+g.id,0))||0;return `<li><button class="cart" ${ok?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · ${ok?`${n?(g.rec?g.rec(n):`récord ${n}`)+' · ':''}Jugar ▶`:'Próximamente'}</i></button></li>`};
-  screen.innerHTML=`<div class="menu"><h1>Elige un juego<span class="cur" aria-hidden="true">▮</span></h1><p class="hint">Mueve con la cruceta y pulsa A, o haz clic.</p><button class="cart top25" data-id="records"><b>★ Récords online</b><small>El top 25 de cada juego, compartido por todos los jugadores.</small></button>${LEVELS.map((l,li)=>{const gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;return `<h2><button class="lvl" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${gs.length} juegos</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
+  screen.innerHTML=`<div class="menu">${weekBox()}<h1>Elige un juego<span class="cur" aria-hidden="true">▮</span></h1><p class="hint"><span class="hk">Mueve con la cruceta y pulsa A, o haz clic.</span><span class="ht">Toca un juego para jugar.</span></p><button class="cart top25" data-id="records"><b>★ Récords online</b><small>El top 25 de cada juego, compartido por todos los jugadores.</small></button>${LEVELS.map((l,li)=>{const gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;return `<h2><button class="lvl" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${gs.length} juegos</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
   for(const b of screen.querySelectorAll('.cart[data-id]'))b.addEventListener('click',()=>{sfx('select');if(b.dataset.id!=='records')lastGame=b.dataset.id;go(b.dataset.id)});
   for(const b of screen.querySelectorAll('.lvl'))b.addEventListener('click',()=>toggleLevel(Number(b.dataset.lvl)));
   const back=lastGame&&screen.querySelector(`.carts:not([hidden]) .cart[data-id="${lastGame}"]`);

@@ -29,11 +29,15 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 | 3 · Arcade clásico | Ciempiés | 1 | ✅ |
 | 3 · Arcade clásico | Laberinto | 1 | ✅ |
 
+## Juego de la semana
+
+El menú empieza con un recuadro con el **juego de la semana**, que cambia cada lunes (hora local del dispositivo). Los juegos salen en un orden aleatorio pero fijo, el mismo para todos los jugadores: cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo. La primera semana es la del lunes 30-11-2026 (`WEEK0` en `js/nucleo.js`). Si se añade un juego nuevo, el orden se vuelve a barajar.
+
 ## Controles
 
 - **Teclado:** flechas o WASD para moverse, `Espacio` = A, `Esc` = B (volver al menú).
 - **A dobles:** J1 usa WASD (o la cruceta en pantalla) y J2 las flechas.
-- **Móvil:** cruceta y botones en pantalla, o deslizar sobre el tablero. La cruceta sigue al dedo (se puede deslizar el pulgar entre direcciones sin levantarlo) y repite al mantenerla. Mientras se juega no hay zoom ni desplazamiento de la página, el juego ocupa toda la pantalla (también en horizontal), la pantalla no se apaga y, en Android, el móvil vibra al morir o perder.
+- **Móvil:** en la pantalla de inicio no hay cruceta ni botones (se toca el juego directamente). Al jugar, cruceta y botones en pantalla, o deslizar sobre el tablero. La cruceta sigue al dedo (se puede deslizar el pulgar entre direcciones sin levantarlo) y repite al mantenerla. Mientras se juega no hay zoom ni desplazamiento de la página, el juego ocupa toda la pantalla (también en horizontal), la pantalla no se apaga y, en Android, el móvil vibra al morir o perder.
 
 ## Instalar como app
 

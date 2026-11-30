@@ -7,6 +7,7 @@ RC.make['minas']=function(api){
   let lv=api.store.get('minas:nivel','facil');if(!LV[lv])lv='facil';
   let W,H,M,mines,open,flag,cnt,cells,started,over,t0,time,timer=0,left,sel=0,flagMode=false;
   api.stage.innerHTML=`<div class="mine"><div class="opts"><div class="seg">${Object.entries(LV).map(([k,v])=>`<button data-v="${k}">${v.n}</button>`).join('')}</div><button class="btn flg" aria-pressed="false">⚑ Bandera: no</button><button class="btn rst">Nueva partida</button></div><div class="mgrid"></div><p class="msg" aria-live="polite"></p><div class="rslot"></div></div>`;
+  api.stage.querySelector('.mine').append(api.shareButton());
   const rslot=api.stage.querySelector('.rslot'),grid=api.stage.querySelector('.mgrid'),msg=api.stage.querySelector('.msg'),flg=api.stage.querySelector('.flg'),seg=api.stage.querySelector('.seg');
   const bestKey=()=>'minas:mejor:'+lv;
   const nb=i=>{const x=i%W,y=(i/W)|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<W&&ny<H)r.push(ny*W+nx)}return r};

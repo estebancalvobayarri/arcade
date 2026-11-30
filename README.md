@@ -33,6 +33,10 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 
 El menú empieza con un recuadro con el **juego de la semana**, que cambia cada lunes (hora local del dispositivo). Los juegos salen en un orden aleatorio pero fijo, el mismo para todos los jugadores: cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo. La primera semana es la del lunes 30-11-2026 (`WEEK0` en `js/nucleo.js`). Si se añade un juego nuevo, el orden se vuelve a barajar.
 
+## Compartir
+
+La pantalla de explicación de cada juego (y, en Tres en raya, Minas, Cuatro en línea y Reversi, el pie del tablero) tiene un enlace **Compartir este juego**. En el móvil abre el menú de compartir del sistema; en el ordenador copia el enlace (o, si no se puede, abre WhatsApp Web). El enlace lleva directamente al juego (`retrocade.app/#rocas`); la vista previa es la imagen general de Retrocade.
+
 ## Controles
 
 - **Teclado:** flechas o WASD para moverse, `Espacio` = A, `Esc` = B (volver al menú).

@@ -262,8 +262,24 @@ function openGame(g){
       const row=document.createElement('div');
       for(const [t,f] of btns){const b=document.createElement('button');b.className='btn';b.textContent=t;b.addEventListener('click',f);row.append(b)}
       if(pending){const rb=recordBox(g.id,pending.score,pending.variant);pending=null;if(rb)o.append(rb)}
-      o.append(row);stage.append(o);
+      o.append(row);
+      // en la pantalla de explicación del juego (la que lleva su nombre), opción de compartirlo
+      if(title===g.name)o.append(api.shareButton());
+      stage.append(o);
       const fb=row.querySelector('button');if(fb)fb.focus({preventScroll:true});
+    },
+    // Botón "Compartir": en el móvil abre el menú de compartir del sistema (WhatsApp, etc.);
+    // si no lo hay, copia el enlace y, si tampoco se puede, abre WhatsApp Web con el mensaje.
+    shareButton(){
+      const b=document.createElement('button');b.type='button';b.className='shr';b.textContent='↗ Compartir este juego';
+      b.addEventListener('click',async()=>{
+        const url=location.origin+location.pathname+'#'+g.id,text=`¡Juega a ${g.name} en Retrocade!`;
+        sfx('select');
+        if(navigator.share){try{await navigator.share({title:`${g.name} · Retrocade`,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+        try{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent='¡Enlace copiado!';setTimeout(()=>{b.textContent='↗ Compartir este juego'},2200)}
+        catch(e){open('https://wa.me/?text='+encodeURIComponent(`${text} ${url}`),'_blank','noopener')}
+      });
+      return b;
     },
     hideOverlay(){const o=stage.querySelector('.ov');if(o)o.remove()},
     // Récords online: online() hace que el próximo cartel (fin de partida) ofrezca guardar la puntuación;

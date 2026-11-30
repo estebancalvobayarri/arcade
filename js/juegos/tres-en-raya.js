@@ -6,6 +6,7 @@ RC.make['tres-en-raya']=function(api){
   let mode='cpu',diff='dificil',b,turn,over,starter='X',sc={X:0,O:0,E:0},streak=0,timer=0,sel=4;
   const best=()=>Number(api.store.get('rec:tres-en-raya',0))||0;
   api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">1 jugador</button><button data-v="2p">2 jugadores</button></div><div class="seg" data-g="diff"><button data-v="facil">Fácil</button><button data-v="dificil">Difícil</button></div></div><div class="board">${'<button class="cell"></button>'.repeat(9)}</div><p class="msg" aria-live="polite"></p><div class="rslot"></div><button class="btn again" hidden>Otra partida</button></div>`;
+  api.stage.querySelector('.ttt').append(api.shareButton());
   const rslot=api.stage.querySelector('.rslot'),cells=[...api.stage.querySelectorAll('.cell')],msg=api.stage.querySelector('.msg'),again=api.stage.querySelector('.again');
   const segs=[...api.stage.querySelectorAll('.seg')],diffSeg=segs[1];
   const winner=bb=>{for(const l of LINES){const [x,y,z]=l;if(bb[x]&&bb[x]===bb[y]&&bb[x]===bb[z])return{p:bb[x],l}}return null};

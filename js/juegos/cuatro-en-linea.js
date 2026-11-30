@@ -6,6 +6,7 @@ RC.make['cuatro-en-linea']=function(api){
   const C=7,R=6,ORDER=[3,2,4,1,5,0,6],DIRS=[[0,1],[1,0],[1,1],[1,-1]];
   let streak=0,mode='cpu',diff='normal',b,hs,turn,over,starter=1,sc={1:0,2:0,E:0},sel=3,timer=0,last=-1,winCells=[],moves=0;
   api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">1 jugador</button><button data-v="2p">2 jugadores</button></div><div class="seg" data-g="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div><div class="c4"><div class="c4cols">${Array.from({length:C},(_,c)=>`<button data-c="${c}" aria-label="Columna ${c+1}">▼</button>`).join('')}</div><div class="c4b">${'<div class="c4c"></div>'.repeat(C*R)}</div></div><p class="msg" aria-live="polite"></p><div class="rslot"></div><button class="btn again" hidden>Otra partida</button></div>`;
+  api.stage.querySelector('.ttt').append(api.shareButton());
   const colBtns=[...api.stage.querySelectorAll('.c4cols button')],cells=[...api.stage.querySelectorAll('.c4c')];
   const rslot=api.stage.querySelector('.rslot'),msg=api.stage.querySelector('.msg'),again=api.stage.querySelector('.again'),segs=[...api.stage.querySelectorAll('.seg')];
   const names=()=>mode==='cpu'?{1:'Tú',2:'CPU'}:{1:'J1',2:'J2'};

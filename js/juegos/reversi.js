@@ -8,6 +8,7 @@ RC.make['reversi']=function(api){
   const WT=[100,-20,10,5,5,10,-20,100,-20,-50,-2,-2,-2,-2,-50,-20,10,-2,1,1,1,1,-2,10,5,-2,1,0,0,1,-2,5,5,-2,1,0,0,1,-2,5,10,-2,1,1,1,1,-2,10,-20,-50,-2,-2,-2,-2,-50,-20,100,-20,10,5,5,10,-20,100];
   let mode='cpu',diff='normal',streak=0,b,turn,over,starter=1,sc={1:0,2:0,E:0},sel=19,timer=0,last=-1,flipped=[],flipT=0,raf=0;
   api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">1 jugador</button><button data-v="2p">2 jugadores</button></div><div class="seg" data-g="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div><p class="msg" aria-live="polite"></p><div class="rslot"></div><button class="btn again" hidden>Otra partida</button></div>`;
+  api.stage.querySelector('.ttt').append(api.shareButton());
   const ttt=api.stage.querySelector('.ttt'),msg=api.stage.querySelector('.msg'),rslot=api.stage.querySelector('.rslot'),again=api.stage.querySelector('.again'),segs=[...api.stage.querySelectorAll('.seg')];
   const cv=api.canvas(W,W,420),cx=cv.cx;
   ttt.insertBefore(cv.pit,msg);

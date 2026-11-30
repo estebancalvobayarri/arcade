@@ -218,13 +218,16 @@ function weekBox(){
   return `<button class="cart semana" data-id="${g.id}"><span class="tag">★ Juego de la semana</span><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · Jugar ▶</i><span class="cambio">${left===1?'Cambia mañana':`Cambia en ${left} días`}</span></button>`;
 }
 function showMenu(){
-  const openLvl=Number(store.get('menuNivel',-1));
+  // Al abrir la página (o volver de los récords) todo empieza plegado y sin ninguna caja resaltada;
+  // solo al volver de una partida se reabre su nivel y se enfoca ese juego.
+  const openLvl=lastGame?Number(store.get('menuNivel',-1)):-1;
   const cart=g=>{const ok=!!RC.make[g.id],n=Number(store.get('rec:'+g.id,0))||0;return `<li><button class="cart" ${ok?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · ${ok?`${n?(g.rec?g.rec(n):`récord ${n}`)+' · ':''}Jugar ▶`:'Próximamente'}</i></button></li>`};
   screen.innerHTML=`<div class="menu">${weekBox()}<h1>Elige un juego<span class="cur" aria-hidden="true">▮</span></h1><p class="hint"><span class="hk">Mueve con la cruceta y pulsa A, o haz clic.</span><span class="ht">Toca un juego para jugar.</span></p><button class="cart top25" data-id="records"><b>★ Récords online</b><small>El top 25 de cada juego, compartido por todos los jugadores.</small></button>${LEVELS.map((l,li)=>{const gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;return `<h2><button class="lvl" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${gs.length} juegos</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
   for(const b of screen.querySelectorAll('.cart[data-id]'))b.addEventListener('click',()=>{sfx('select');if(b.dataset.id!=='records')lastGame=b.dataset.id;go(b.dataset.id)});
   for(const b of screen.querySelectorAll('.lvl'))b.addEventListener('click',()=>toggleLevel(Number(b.dataset.lvl)));
   const back=lastGame&&screen.querySelector(`.carts:not([hidden]) .cart[data-id="${lastGame}"]`);
-  (back||screen.querySelector('.lvl')).focus({preventScroll:!!back});
+  if(back)back.focus({preventScroll:true});
+  else if(document.activeElement&&screen.contains(document.activeElement))document.activeElement.blur();
 }
 function toggleLevel(li){
   const btns=[...screen.querySelectorAll('.lvl')],opening=btns[li].getAttribute('aria-expanded')!=='true';

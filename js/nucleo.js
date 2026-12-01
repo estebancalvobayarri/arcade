@@ -122,6 +122,28 @@ async function flushCounts(){
 }
 let boardSel={g:'serpiente',v:''};
 // Caja que comprueba si la puntuación entra en el top 25 y, si entra, pide el nombre y la guarda.
+// ---- Imágenes para compartir los récords (dibujadas por js/imagen-records.js) ----
+const gameName=gid=>(GAMES.find(g=>g.id===gid)||{name:gid}).name;
+const variantName=(gid,v)=>{const x=(BOARDS[gid].variants||[]).find(a=>a[0]===v);return x?x[1]:''};
+function scoreText(gid,n){
+  const u=BOARDS[gid].unit;
+  if(u==='Racha')return `racha de ${n}`;
+  if(u==='Tiempo')return `${n} ${n===1?'segundo':'segundos'}`;
+  const w=u.toLowerCase();return `${n} ${n===1?w.replace(/s$/,''):w}`;
+}
+// Botón que prepara la imagen en cuanto se crea (así el móvil deja compartirla al pulsar sin esperas).
+function shareImgBtn(label,make,fname,text){
+  if(!RC.recImg)return null;
+  const b=document.createElement('button');b.type='button';b.className='btn shimg';b.textContent='Preparando imagen…';b.disabled=true;
+  let blob=null;
+  Promise.resolve().then(make).then(x=>{blob=x;b.disabled=false;b.textContent=label}).catch(()=>{b.textContent='No se ha podido crear la imagen'});
+  b.addEventListener('click',async()=>{
+    if(!blob)return;sfx('select');
+    const r=await RC.recImg.share(blob,fname,text);
+    if(r==='download'){b.textContent='✓ Imagen descargada';setTimeout(()=>{b.textContent=label},2500)}
+  });
+  return b;
+}
 function recordBox(gid,score,variant=''){
   const B=BOARDS[gid];if(!B||score==null||(!B.asc&&score<=0))return null;
   const box=document.createElement('div');box.className='rbox';
@@ -141,7 +163,11 @@ function recordBox(gid,score,variant=''){
       e.preventDefault();const name=inp.value.trim();if(!name)return;
       ok.disabled=inp.disabled=true;store.set('nombre',name);p.textContent='Guardando…';
       rpc('arcade_submit',{p_game:gid,p_variant:variant,p_name:name,p_score:score})
-        .then(rank=>{p.textContent=`Guardado: ${name}, puesto ${rank} del top 25.`;f.remove();box.append(topBtn());sfx('win')})
+        .then(rank=>{
+          p.textContent=`Guardado: ${name}, puesto ${rank} del top 25.`;f.remove();
+          const gn=gameName(gid),sb=shareImgBtn('↗ Compartir mi puesto',()=>RC.recImg.puesto({game:gn,variant:variantName(gid,variant),name,rank,scoreText:scoreText(gid,score)}),`retrocade-${gid}-puesto-${rank}.png`,`¡He quedado ${rank}.º en ${gn} en Retrocade! ¿Me superas?`);
+          if(sb)box.append(sb);box.append(topBtn());sfx('win');
+        })
         .catch(err=>{p.textContent='No se ha podido guardar: '+err.message;ok.disabled=inp.disabled=false});
     });
   }).catch(()=>{if(box.isConnected)p.textContent='No se ha podido conectar con los récords online.'});
@@ -150,9 +176,9 @@ function recordBox(gid,score,variant=''){
 function showBoard(){
   const ids=GAMES.filter(g=>BOARDS[g.id]&&RC.make[g.id]);
   if(!ids.some(g=>g.id===boardSel.g))boardSel={g:ids[0].id,v:''};
-  screen.innerHTML=`<div class="gbar"><button class="back">◀ Menú</button><h1>Récords online · top 25</h1></div><div class="boardv"><div class="opts"><select class="bsel" aria-label="Juego">${ids.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select><div class="seg bvar"></div></div><p class="bwhat"></p><ol class="tops" aria-live="polite"></ol></div>`;
+  screen.innerHTML=`<div class="gbar"><button class="back">◀ Menú</button><h1>Récords online · top 25</h1></div><div class="boardv"><div class="opts"><select class="bsel" aria-label="Juego">${ids.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select><div class="seg bvar"></div></div><p class="bwhat"></p><ol class="tops" aria-live="polite"></ol><div class="bshare"></div></div>`;
   screen.querySelector('.back').addEventListener('click',()=>go('inicio'));
-  const sel=screen.querySelector('.bsel'),seg=screen.querySelector('.bvar'),what=screen.querySelector('.bwhat'),list=screen.querySelector('.tops');
+  const sel=screen.querySelector('.bsel'),seg=screen.querySelector('.bvar'),what=screen.querySelector('.bwhat'),list=screen.querySelector('.tops'),shareSlot=screen.querySelector('.bshare');
   let req=0;
   function load(){
     const B=BOARDS[boardSel.g],vs=B.variants||[];
@@ -162,7 +188,7 @@ function showBoard(){
     seg.innerHTML=vs.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===boardSel.v}">${l}</button>`).join('');
     for(const b of seg.children)b.addEventListener('click',()=>{boardSel.v=b.dataset.v;sfx('move');load()});
     what.textContent=B.what||'Mejores puntuaciones.';
-    list.innerHTML='<li class="empty">Cargando…</li>';
+    list.innerHTML='<li class="empty">Cargando…</li>';shareSlot.textContent='';
     const my=++req;
     rpc('arcade_top',{p_game:boardSel.g,p_variant:boardSel.v}).then(rows=>{
       if(my!==req)return;list.textContent='';
@@ -173,6 +199,9 @@ function showBoard(){
         for(const [c,t] of [['pos',i+1+'.'],['nom',r.name],['pts',fmtScore(boardSel.g,r.score)],['fec',isNaN(d)?'':d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})]]){const s=document.createElement('span');s.className=c;s.textContent=t;li.append(s)}
         list.append(li);
       });
+      const gid=boardSel.g,v=boardSel.v,gn=gameName(gid);
+      const sb=shareImgBtn('↗ Compartir imagen',()=>RC.recImg.lista({game:gn,variant:variantName(gid,v),unit:BOARDS[gid].unit,rows:rows.map(r=>({name:r.name,score:fmtScore(gid,r.score)})),me:store.get('nombre','')}),`retrocade-top25-${gid}${v?'-'+v:''}.png`,`Top 25 de ${gn} en Retrocade. ¿Entras en la lista?`);
+      if(sb)shareSlot.append(sb);
     }).catch(()=>{if(my===req)list.innerHTML='<li class="empty">No se ha podido conectar con los récords online.</li>'});
   }
   sel.addEventListener('change',()=>{boardSel={g:sel.value,v:''};load()});

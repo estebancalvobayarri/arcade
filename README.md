@@ -71,6 +71,15 @@ Como no hay servidor propio, alguien con conocimientos podría enviar una puntua
 delete from public.arcade_records where name = 'Tramposo';
 ```
 
+## Compartir los récords como imagen
+
+Se generan en el propio navegador, sin servidor (`js/imagen-records.js`), en formato vertical 1080×1920 con el estilo del monitor retro:
+
+- **Top 25:** en ★ Récords online, botón **Compartir imagen** con la tabla del juego y nivel elegidos. Si tu nombre guardado aparece, tu fila sale resaltada.
+- **Mi puesto:** al guardar un récord, botón **Compartir mi puesto** con una tarjeta centrada en el jugador (puesto, nombre, juego y puntuación).
+
+En el móvil se abre el menú de compartir del sistema con la imagen adjunta (WhatsApp, Instagram…). En el ordenador, o si el navegador no permite compartir archivos, la imagen se descarga.
+
 ## Contador de visitantes y partidas
 
 Al final de la página aparece el total de visitantes y de partidas jugadas, sumando a todos los jugadores. Cada dispositivo cuenta una sola vez como visitante. Cada partida terminada suma una partida, tanto al total como a su juego. Sin conexión, las partidas se apuntan en el dispositivo y se envían más tarde.

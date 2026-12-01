@@ -9,13 +9,13 @@ RC.make['pajaro']=function(api){
   let bird,pipes,score,spawn,started,t=0,dead=false;
   // Ciudad del fondo, fija para toda la partida
   const city=[];for(let x=0;x<W;){const w=14+Math.floor(Math.random()*22);city.push({x,w,h:30+Math.floor(Math.random()*70)});x+=w+2}
-  function stats(){api.setStats([['Puntos',score],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Récord'),api.best()]])}
   function reset(){bird={y:H/2-30,v:0};pipes=[];score=0;spawn=.6;started=false;dead=false;stats()}
   function flap(){if(flow.state!=='play'||dead)return;started=true;bird.v=FLAP;api.sfx('flap')}
   function die(){
     if(dead)return;dead=true;api.sfx('die');
     const r=api.submit(score);api.online(score);
-    setTimeout(()=>{if(flow.state==='play')flow.over('¡Plaf!',[`Puntos: ${score}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},500);
+    setTimeout(()=>{if(flow.state==='play')flow.over(T('¡Plaf!'),[T('Puntos: {0}',score),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)])},500);
   }
   function step(dt){
     const s=dt/1000;t+=s;
@@ -61,10 +61,10 @@ RC.make['pajaro']=function(api){
     cx.fillStyle=C.org;cx.fillRect(8,-1,6,4);cx.fillStyle='#c45a1a';cx.fillRect(8,2,5,2);
     cx.restore();
     if(flow.state==='play')text(cx,String(score),W/2,34,20,C.white);
-    if(flow.state==='play'&&!started)text(cx,'¡PULSA PARA VOLAR!',W/2,H/2+40,8,C.amb);
+    if(flow.state==='play'&&!started)text(cx,T('¡PULSA PARA VOLAR!'),W/2,H/2+40,8,C.amb);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Pájaro saltarín',lines:['Pasa entre las tuberías sin tocarlas.','A, ↑, un clic o un toque: aletear.'],reset,step,render});
+  const flow=api.flow({title:T('Pájaro saltarín'),lines:[T('Pasa entre las tuberías sin tocarlas.'),T('A, ↑, un clic o un toque: aletear.')],reset,step,render});
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
   flow.intro();
   return{onKey(k){if(flow.key(k))return;if(k==='a'||k==='up')flap()}};

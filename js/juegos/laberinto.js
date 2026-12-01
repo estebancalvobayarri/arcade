@@ -26,13 +26,13 @@ RC.make['laberinto']=function(api){
     "#.................#",
     "###################"
   ];
-  const T=8,MW=19,MH=19,W=MW*T,H=MH*T+10,OY=10,DOOR={x:9,y:8},OUT={x:9,y:7};
+  const TS=8,MW=19,MH=19,W=MW*TS,H=MH*TS+10,OY=10,DOOR={x:9,y:8},OUT={x:9,y:7};
   const DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},DL=Object.values(DIRS);
   const VIRUS=[{col:C.red,corner:{x:18,y:-2},home:{x:9,y:7},wait:0},{col:C.pink,corner:{x:0,y:-2},home:{x:9,y:9},wait:2},{col:C.blu,corner:{x:18,y:20},home:{x:8,y:9},wait:5},{col:C.org,corner:{x:0,y:20},home:{x:10,y:9},wait:8}];
   const cv=api.canvas(W,H,460),cx=cv.cx;
   let dots,left,player,vir,score,lives,level,fright,chain,readyT,deadT,clearT,modeT,scatter,pops,extra,t=0;
   const wall=(x,y)=>{if(y<0||y>=MH)return true;x=(x+MW)%MW;return MAP[y][x]==='#'||MAP[y][x]==='-'};
-  function stats(){api.setStats([['Puntos',score],['Vidas',lives],['Nivel',level],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Vidas'),lives],[T('Nivel'),level],[T('Récord'),api.best()]])}
   function fillDots(){dots=new Map();MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='.')dots.set(y*MW+x,1);if(c==='o')dots.set(y*MW+x,2)}));left=dots.size}
   function place(){
     player={x:9,y:13,dir:DIRS.left,want:DIRS.left,p:0};
@@ -88,7 +88,7 @@ RC.make['laberinto']=function(api){
     if(deadT>0){
       deadT-=s;
       if(deadT<=0){
-        if(lives<=0){const r=api.submit(score);api.online(score);return flow.over('Te han pillado',[`Puntos: ${score} · nivel ${level}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])}
+        if(lives<=0){const r=api.submit(score);api.online(score);return flow.over(T('Te han pillado'),[T('Puntos: {0} · nivel {1}',score,level),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)])}
         place();
       }
       return;
@@ -123,17 +123,17 @@ RC.make['laberinto']=function(api){
   }
   function drawMaze(){
     for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-      const c=MAP[y][x],X=x*T,Y=y*T+OY;
+      const c=MAP[y][x],X=x*TS,Y=y*TS+OY;
       if(c==='#'){
-        cx.fillStyle=C.dim;cx.fillRect(X,Y,T,T);
+        cx.fillStyle=C.dim;cx.fillRect(X,Y,TS,TS);
         cx.fillStyle=C.ph2;
         const open=(a,b)=>b>=0&&b<MH&&a>=0&&a<MW&&MAP[b][a]!=='#';
-        if(open(x,y-1))cx.fillRect(X,Y,T,1);if(open(x,y+1))cx.fillRect(X,Y+T-1,T,1);
-        if(open(x-1,y))cx.fillRect(X,Y,1,T);if(open(x+1,y))cx.fillRect(X+T-1,Y,1,T);
-      }else if(c==='-'){cx.fillStyle=C.amb;cx.fillRect(X,Y+3,T,2)}
+        if(open(x,y-1))cx.fillRect(X,Y,TS,1);if(open(x,y+1))cx.fillRect(X,Y+TS-1,TS,1);
+        if(open(x-1,y))cx.fillRect(X,Y,1,TS);if(open(x+1,y))cx.fillRect(X+TS-1,Y,1,TS);
+      }else if(c==='-'){cx.fillStyle=C.amb;cx.fillRect(X,Y+3,TS,2)}
     }
     for(const [k,d] of dots){
-      const X=(k%MW)*T+T/2,Y=((k/MW)|0)*T+OY+T/2;
+      const X=(k%MW)*TS+TS/2,Y=((k/MW)|0)*TS+OY+TS/2;
       if(d===1){cx.fillStyle=C.ph;cx.fillRect(X-1,Y-1,2,2)}
       else if(Math.floor(t*4)%2){cx.fillStyle=C.amb;cx.fillRect(X-3,Y-2,6,4);cx.fillRect(X-2,Y-3,4,6)}
     }
@@ -145,28 +145,28 @@ RC.make['laberinto']=function(api){
     if(!dots)return;
     drawMaze();
     const blink=clearT>0&&Math.floor(clearT*6)%2;
-    if(blink){cx.fillStyle=C.white;cx.globalAlpha=.15;cx.fillRect(0,OY,W,MH*T);cx.globalAlpha=1}
+    if(blink){cx.fillStyle=C.white;cx.globalAlpha=.15;cx.fillRect(0,OY,W,MH*TS);cx.globalAlpha=1}
     const f=Math.floor(t*8)%2;
     if(deadT<=0||Math.floor(deadT*10)%2){
-      const p=pos(player),X=p.x*T,Y=p.y*T+OY;
+      const p=pos(player),X=p.x*TS,Y=p.y*TS+OY;
       RC.sprite(cx,BIT,X,Y,8/7,deadT>0?C.red:C.ph);RC.sprite(cx,FEET[readyT>0?0:f],X,Y+6*8/7,8/7,deadT>0?C.red:C.ph);
       // los ojos miran hacia donde va
       cx.fillStyle=C.bg;const ex=player.dir.x*.6,ey=player.dir.y*.6;cx.fillRect(X+2.3+ex,Y+2.3+ey,1.1,1.1);cx.fillRect(X+4.6+ex,Y+2.3+ey,1.1,1.1);
     }
     if(deadT<=0)vir.forEach(v=>{
-      const p=pos(v),X=p.x*T,Y=p.y*T+OY+.5;
+      const p=pos(v),X=p.x*TS,Y=p.y*TS+OY+.5;
       const col=v.fr?(fright<2&&Math.floor(t*6)%2?C.white:C.vio):v.col;
       RC.sprite(cx,VSPR[f],X,Y,8/7,col);
       cx.fillStyle=v.fr?C.bg:C.white;cx.fillRect(X+1.5,Y+2,2,2);cx.fillRect(X+4.5,Y+2,2,2);
       if(!v.fr){cx.fillStyle=C.bg;cx.fillRect(X+2+v.dir.x*.6,Y+2.5+v.dir.y*.6,1,1);cx.fillRect(X+5+v.dir.x*.6,Y+2.5+v.dir.y*.6,1,1)}
     });
-    for(const p of pops)text(cx,p.txt,p.x*T+4,p.y*T+OY+4,5,C.white);
-    text(cx,`NIVEL ${level}`,W/2,5,5,C.ph2);
-    if(readyT>0&&flow.state==='play')text(cx,'¡PREPARADOS!',W/2,13*T+OY+4-16,6,C.amb);
-    if(clearT>0)text(cx,'¡NIVEL SUPERADO!',W/2,9*T+OY+4,6,C.amb);
+    for(const p of pops)text(cx,p.txt,p.x*TS+4,p.y*TS+OY+4,5,C.white);
+    text(cx,T('NIVEL {0}',level),W/2,5,5,C.ph2);
+    if(readyT>0&&flow.state==='play')text(cx,T('¡PREPARADOS!'),W/2,13*TS+OY+4-16,6,C.amb);
+    if(clearT>0)text(cx,T('¡NIVEL SUPERADO!'),W/2,9*TS+OY+4,6,C.amb);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Laberinto',lines:['Recoge todos los puntos sin que te pille ningún virus. Las pastillas grandes los vuelven vulnerables: ¡a por ellos!','Cruceta, WASD o flechas para moverte (puedes girar antes de llegar al cruce). En el móvil, desliza.'],reset,step,render});
+  const flow=api.flow({title:T('Laberinto'),lines:[T('Recoge todos los puntos sin que te pille ningún virus. Las pastillas grandes los vuelven vulnerables: ¡a por ellos!'),T('Cruceta, WASD o flechas para moverte (puedes girar antes de llegar al cruce). En el móvil, desliza.')],reset,step,render});
   let t0=null;
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();t0={x:e.clientX,y:e.clientY}});
   cv.pit.addEventListener('pointermove',e=>{

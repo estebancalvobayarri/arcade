@@ -7,12 +7,12 @@ RC.make['reversi']=function(api){
   // Valor posicional de cada casilla: esquinas muy buenas, sus vecinas peligrosas.
   const WT=[100,-20,10,5,5,10,-20,100,-20,-50,-2,-2,-2,-2,-50,-20,10,-2,1,1,1,1,-2,10,5,-2,1,0,0,1,-2,5,5,-2,1,0,0,1,-2,5,10,-2,1,1,1,1,-2,10,-20,-50,-2,-2,-2,-2,-50,-20,100,-20,10,5,5,10,-20,100];
   let mode='cpu',diff='normal',streak=0,b,turn,over,starter=1,sc={1:0,2:0,E:0},sel=19,timer=0,last=-1,flipped=[],flipT=0,raf=0;
-  api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">1 jugador</button><button data-v="2p">2 jugadores</button></div><div class="seg" data-g="diff"><button data-v="facil">Fácil</button><button data-v="normal">Normal</button><button data-v="dificil">Difícil</button></div></div><p class="msg" aria-live="polite"></p><div class="rslot"></div><button class="btn again" hidden>Otra partida</button></div>`;
+  api.stage.innerHTML=`<div class="ttt"><div class="opts"><div class="seg" data-g="mode"><button data-v="cpu">${T('1 jugador')}</button><button data-v="2p">${T('2 jugadores')}</button></div><div class="seg" data-g="diff"><button data-v="facil">${T('Fácil')}</button><button data-v="normal">${T('Normal')}</button><button data-v="dificil">${T('Difícil')}</button></div></div><p class="msg" aria-live="polite"></p><div class="rslot"></div><button class="btn again" hidden>${T('Otra partida')}</button></div>`;
   api.stage.querySelector('.ttt').append(api.shareButton());
   const ttt=api.stage.querySelector('.ttt'),msg=api.stage.querySelector('.msg'),rslot=api.stage.querySelector('.rslot'),again=api.stage.querySelector('.again'),segs=[...api.stage.querySelectorAll('.seg')];
   const cv=api.canvas(W,W,420),cx=cv.cx;
   ttt.insertBefore(cv.pit,msg);
-  const names=()=>mode==='cpu'?{1:'Tú',2:'CPU'}:{1:'J1',2:'J2'};
+  const names=()=>mode==='cpu'?{1:T('Tú'),2:'CPU'}:{1:T('J1'),2:T('J2')};
   const cpuTurn=()=>mode==='cpu'&&turn===2;
 
   function flipsFor(bd,i,p){
@@ -59,8 +59,8 @@ RC.make['reversi']=function(api){
     play(i);
   }
   function syncOpts(){for(const s of segs){const v=s.dataset.g==='mode'?mode:diff;for(const x of s.children)x.setAttribute('aria-pressed',x.dataset.v===v)}segs[1].style.visibility=mode==='cpu'?'visible':'hidden'}
-  function stats(){const n=names();api.setStats([[n[1],count(b,1)],[n[2],count(b,2)]].concat(mode==='cpu'?[['Racha',streak],['Récord',api.best()]]:[['Partidas',`${sc[1]}–${sc[2]}`]]))}
-  function say(t){msg.textContent=t||(cpuTurn()?'La máquina piensa…':mode==='cpu'?'Tu turno (verde)':`Turno de ${names()[turn]} (${turn===1?'verde':'ámbar'})`)}
+  function stats(){const n=names();api.setStats([[n[1],count(b,1)],[n[2],count(b,2)]].concat(mode==='cpu'?[[T('Racha'),streak],[T('Récord'),api.best()]]:[[T('Partidas'),`${sc[1]}–${sc[2]}`]]))}
+  function say(t){msg.textContent=t||(cpuTurn()?T('La máquina piensa…'):mode==='cpu'?T('Tu turno (verde)'):T('Turno de {0} ({1})',names()[turn],turn===1?T('verde'):T('ámbar')))}
   function render(){
     cx.fillStyle=C.bg;cx.fillRect(0,0,W,W);
     cx.fillStyle=C.dim;
@@ -99,12 +99,12 @@ RC.make['reversi']=function(api){
   }
   function end(){
     over=true;api.played();const a=count(b,1),z=count(b,2),n=names();
-    if(a===z){sc.E++;say(`Empate a ${a}.`);api.sfx('draw')}
+    if(a===z){sc.E++;say(T('Empate a {0}.',a));api.sfx('draw')}
     else{
       const w=a>z?1:2;sc[w]++;
-      if(mode==='cpu'&&w===1){streak++;api.submit(streak);say(`¡Has ganado ${a} a ${z}! Racha: ${streak}`);api.sfx('win')}
-      else if(mode==='cpu'){const lost=streak;streak=0;say(`Gana la máquina ${z} a ${a}.`+(lost?` Tu racha: ${lost}.`:''));api.sfx('lose');const rb=api.recordBox(lost,diff);if(rb)rslot.append(rb)}
-      else{say(`¡Gana ${n[w]} ${Math.max(a,z)} a ${Math.min(a,z)}!`);api.sfx('win')}
+      if(mode==='cpu'&&w===1){streak++;api.submit(streak);say(T('¡Has ganado {0} a {1}! Racha: {2}',a,z,streak));api.sfx('win')}
+      else if(mode==='cpu'){const lost=streak;streak=0;say(T('Gana la máquina {0} a {1}.',z,a)+(lost?T(' Tu racha: {0}.',lost):''));api.sfx('lose');const rb=api.recordBox(lost,diff);if(rb)rslot.append(rb)}
+      else{say(T('¡Gana {0} {1} a {2}!',n[w],Math.max(a,z),Math.min(a,z)));api.sfx('win')}
     }
     stats();render();again.hidden=false;again.focus({preventScroll:true});
   }
@@ -117,7 +117,7 @@ RC.make['reversi']=function(api){
     if(!moves(b,turn).length){
       if(!moves(b,3-turn).length){animate();return end()}
       const who=names()[turn];turn=3-turn;
-      stats();animate();say(`${who} no puede mover y pasa. `+(cpuTurn()?'La máquina vuelve a mover…':`Vuelve a mover ${names()[turn]}.`));
+      stats();animate();say(T('{0} no puede mover y pasa. ',who)+(cpuTurn()?T('La máquina vuelve a mover…'):T('Vuelve a mover {0}.',names()[turn])));
     }else{stats();animate();say()}
     if(cpuTurn())timer=setTimeout(cpu,650);
   }

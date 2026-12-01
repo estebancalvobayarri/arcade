@@ -9,7 +9,7 @@ RC.make['misiles']=function(api){
   const BASES=[24,160,296],CITIES=[62,94,126,194,226,258];
   const cv=api.canvas(W,H,620),cx=cv.cx;
   let aim,bases,cities,enemy,mine,booms,score,wave,toLaunch,launchT,phase,phaseT,bonusCity,tally;
-  function stats(){api.setStats([['Puntos',score],['Ciudades',cities.filter(Boolean).length],['Oleada',wave],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Ciudades'),cities.filter(Boolean).length],[T('Oleada'),wave],[T('Récord'),api.best()]])}
   function reset(){
     aim={x:W/2,y:H/2};cities=CITIES.map(()=>true);score=0;wave=1;bonusCity=10000;booms=[];
     startWave();stats();
@@ -85,7 +85,7 @@ RC.make['misiles']=function(api){
     if(score>=bonusCity){bonusCity+=10000;const i=cities.indexOf(false);if(i>=0){cities[i]=true;api.sfx('win');stats()}}
     if(!cities.some(Boolean)&&!booms.length){
       const r=api.submit(score);api.online(score);
-      return flow.over('Ciudades destruidas',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`]);
+      return flow.over(T('Ciudades destruidas'),[T('Puntos: {0} · oleada {1}',score,wave),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)]);
     }
     if(toLaunch<=0&&!enemy.length&&!mine.length&&!booms.length){
       phase='tally';phaseT=.8;tally={ammo:bases.reduce((a,b)=>a+b.ammo,0),city:0};api.sfx('line');
@@ -123,11 +123,11 @@ RC.make['misiles']=function(api){
       cx.strokeStyle=C.ph;cx.lineWidth=1;
       cx.beginPath();cx.moveTo(aim.x-6,aim.y);cx.lineTo(aim.x-2,aim.y);cx.moveTo(aim.x+2,aim.y);cx.lineTo(aim.x+6,aim.y);cx.moveTo(aim.x,aim.y-6);cx.lineTo(aim.x,aim.y-2);cx.moveTo(aim.x,aim.y+2);cx.lineTo(aim.x,aim.y+6);cx.stroke();
     }
-    if(phase==='tally')text(cx,`OLEADA ${wave} SUPERADA · x${mult()}`,W/2,H/2-40,7,C.amb);
-    else if(flow.state==='play'&&toLaunch===8+wave*2&&!enemy.length)text(cx,`OLEADA ${wave}  ·  PUNTOS x${mult()}`,W/2,H/2-40,7,C.amb);
+    if(phase==='tally')text(cx,T('OLEADA {0} SUPERADA · x{1}',wave,mult()),W/2,H/2-40,7,C.amb);
+    else if(flow.state==='play'&&toLaunch===8+wave*2&&!enemy.length)text(cx,T('OLEADA {0}  ·  PUNTOS x{1}',wave,mult()),W/2,H/2-40,7,C.amb);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Defensa de misiles',lines:['Protege las seis ciudades: lanza antimisiles para que su explosión destruya los misiles que caen.','Cruceta, WASD o flechas: mover el punto de mira · A: disparar. Con el ratón o en el móvil, toca donde quieras que explote.'],reset,step,render});
+  const flow=api.flow({title:T('Defensa de misiles'),lines:[T('Protege las seis ciudades: lanza antimisiles para que su explosión destruya los misiles que caen.'),T('Cruceta, WASD o flechas: mover el punto de mira · A: disparar. Con el ratón o en el móvil, toca donde quieras que explote.')],reset,step,render});
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();const p=cv.local(e);aim.x=clamp(p.x,4,W-4);aim.y=clamp(p.y,10,GY-16);fire()});
   flow.intro();
   return{onKey(k){if(flow.key(k))return;if(k==='a')fire()}};

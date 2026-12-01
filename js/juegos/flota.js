@@ -25,10 +25,10 @@ RC.make['flota']=function(api){
   }
   const sunk=(bd,k)=>bd.ships[k].cells.every(i=>bd.hit[i]);
   const allSunk=bd=>bd.ships.every(s=>s.sunk);
-  const names=()=>players===1?['Tú','CPU']:['J1','J2'];
+  const names=()=>players===1?[T('Tú'),'CPU']:[T('J1'),T('J2')];
   function stats(){
     const n=names(),left=b=>b.ships.filter(s=>!s.sunk).length;
-    api.setStats([[n[0]+' barcos',left(boards[0])],[n[1]+' barcos',left(boards[1])],['Disparos',players===1?shots[0]:shots[turn]]].concat(players===1?[['Récord',api.best()||'–']]:[['Partidas',`${wins[0]}–${wins[1]}`]]));
+    api.setStats([[n[0]+T(' barcos'),left(boards[0])],[n[1]+T(' barcos'),left(boards[1])],[T('Disparos'),players===1?shots[0]:shots[turn]]].concat(players===1?[[T('Récord'),api.best()||'–']]:[[T('Partidas'),`${wins[0]}–${wins[1]}`]]));
   }
   function reset(mode){
     if(mode!==players){players=mode;wins=[0,0]}
@@ -53,14 +53,14 @@ RC.make['flota']=function(api){
         if(w===0){
           const prev=api.best(),isNew=!prev||shots[0]<prev;if(isNew)api.store.set('rec:flota',shots[0]);
           api.online(shots[0]);api.sfx('win');
-          return flow.over('¡Flota enemiga hundida!',[`Lo has conseguido en ${shots[0]} disparos.`,isNew?'¡Nuevo récord!':`Récord: ${prev} disparos`]);
+          return flow.over(T('¡Flota enemiga hundida!'),[T('Lo has conseguido en {0} disparos.',shots[0]),isNew?T('¡Nuevo récord!'):T('Récord: {0} disparos',prev)]);
         }
-        api.sfx('lose');return flow.over('La máquina hunde tu flota',[`Has hecho ${shots[0]} disparos.`,'Pulsa Otra vez para la revancha.']);
+        api.sfx('lose');return flow.over(T('La máquina hunde tu flota'),[T('Has hecho {0} disparos.',shots[0]),T('Pulsa Otra vez para la revancha.')]);
       }
       wins[w]++;stats();api.sfx('win');
-      return flow.over(`¡Gana ${n[w]}!`,[`Ha hundido la flota en ${shots[w]} disparos.`,`Partidas: J1 ${wins[0]} – ${wins[1]} J2`]);
+      return flow.over(T('¡Gana {0}!',n[w]),[T('Ha hundido la flota en {0} disparos.',shots[w]),T('Partidas: J1 {0} – {1} J2',wins[0],wins[1])]);
     }
-    say(res==='agua'?'AGUA':res==='tocado'?'¡TOCADO!':'¡HUNDIDO!');
+    say(res==='agua'?T('AGUA'):res==='tocado'?T('¡TOCADO!'):T('¡HUNDIDO!'));
     if(res==='agua'){
       // cambio de turno
       if(players===1){turn=1-turn;wait=turn===1?.9:0}
@@ -85,7 +85,7 @@ RC.make['flota']=function(api){
     return cand[Math.floor(Math.random()*cand.length)];
   }
   // a dos jugadores: cartel entre turnos para que el rival no vea los barcos
-  function showHandoff(){const n=names();stats();api.overlay(`Turno de ${n[turn]}`,[`Que ${n[1-turn]} no mire la pantalla.`],[['Listo',()=>{api.hideOverlay();handoff=false;api.sfx('select')}]])}
+  function showHandoff(){const n=names();stats();api.overlay(T('Turno de {0}',n[turn]),[T('Que {0} no mire la pantalla.',n[1-turn])],[[T('Listo'),()=>{api.hideOverlay();handoff=false;api.sfx('select')}]])}
   function fire(){
     if(flow.state!=='play'||wait>0||handoff||(players===1&&turn===1))return;
     const r=shoot(sel);if(!r){api.sfx('wall');return}
@@ -97,7 +97,7 @@ RC.make['flota']=function(api){
     if(wait>0){
       wait-=s;if(wait>0)return;wait=0;
       if(handoff){turn=1-turn;sel=44;showHandoff();return}
-      if(players===1&&turn===1){after(shoot(cpuShot()));if(flow.state==='play'&&turn===0&&!wait)say('TU TURNO')}
+      if(players===1&&turn===1){after(shoot(cpuShot()));if(flow.state==='play'&&turn===0&&!wait)say(T('TU TURNO'))}
     }
   }
   function grid(gx,bd,showShips,active){
@@ -117,10 +117,10 @@ RC.make['flota']=function(api){
     cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
     if(!boards)return;
     const n=names(),me=players===1?0:turn,hide=handoff&&wait<=0;
-    if(hide){text(cx,`TURNO DE ${n[turn]}`,W/2,H/2,9,C.amb);return}
+    if(hide){text(cx,T('TURNO DE {0}',n[turn]),W/2,H/2,9,C.amb);return}
     // izquierda: la flota propia; derecha: los disparos al rival
-    text(cx,players===1?'TU FLOTA':`FLOTA DE ${n[me]}`,GX[0]+N*CS/2,GY-18,6,C.ph2);
-    text(cx,players===1?'ENEMIGO':`FLOTA DE ${n[1-me]}`,GX[1]+N*CS/2,GY-18,6,C.amb);
+    text(cx,players===1?T('TU FLOTA'):T('FLOTA DE {0}',n[me]),GX[0]+N*CS/2,GY-18,6,C.ph2);
+    text(cx,players===1?T('ENEMIGO'):T('FLOTA DE {0}',n[1-me]),GX[1]+N*CS/2,GY-18,6,C.amb);
     for(let k=0;k<N;k++){text(cx,String.fromCharCode(65+k),GX[0]+k*CS+CS/2,GY-6,5,C.dim);text(cx,String.fromCharCode(65+k),GX[1]+k*CS+CS/2,GY-6,5,C.dim);text(cx,String(k+1),GX[0]-8,GY+k*CS+CS/2,5,C.dim);text(cx,String(k+1),GX[1]-8,GY+k*CS+CS/2,5,C.dim)}
     const over=flow.state==='over';
     grid(GX[0],boards[me],true,players===1&&turn===1);
@@ -129,12 +129,12 @@ RC.make['flota']=function(api){
       const x=GX[1]+(sel%N)*CS,y=GY+((sel/N)|0)*CS;cx.strokeStyle=players===2&&turn===1?C.amb:C.ph;cx.lineWidth=1.5;cx.strokeRect(x+.5,y+.5,CS,CS);
     }
     if(msgT>0)text(cx,msgTxt,W/2,GY-30,8,msgTxt==='AGUA'?C.blu:msgTxt==='TU TURNO'?C.ph:C.amb);
-    else if(players===1&&turn===1&&flow.state==='play')text(cx,'LA MÁQUINA APUNTA…',W/2,GY-30,6,C.ph2);
+    else if(players===1&&turn===1&&flow.state==='play')text(cx,T('LA MÁQUINA APUNTA…'),W/2,GY-30,6,C.ph2);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Hundir la flota',
-    lines:['Hunde los 5 barcos del rival antes de que hunda los tuyos. Si tocas un barco, vuelves a disparar.','Cruceta, WASD o flechas: apuntar · A: disparar. También puedes tocar la casilla. A dobles, os pasáis el dispositivo en cada turno.'],
-    modes:[['1 jugador',1],['2 jugadores',2]],reset,step,render});
+  const flow=api.flow({title:T('Hundir la flota'),
+    lines:[T('Hunde los 5 barcos del rival antes de que hunda los tuyos. Si tocas un barco, vuelves a disparar.'),T('Cruceta, WASD o flechas: apuntar · A: disparar. También puedes tocar la casilla. A dobles, os pasáis el dispositivo en cada turno.')],
+    modes:[[T('1 jugador'),1],[T('2 jugadores'),2]],reset,step,render});
   cv.pit.addEventListener('pointerdown',e=>{
     e.preventDefault();const p=cv.local(e),c=Math.floor((p.x-GX[1])/CS),r=Math.floor((p.y-GY)/CS);
     if(c<0||r<0||c>=N||r>=N)return;sel=r*N+c;fire();

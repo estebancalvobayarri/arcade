@@ -6,7 +6,7 @@ RC.make['motos']=function(api){
   const C=RC.C,text=RC.text;
   const CS=5,GW=64,GH=48,W=GW*CS,H=GH*CS;
   const DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-  const SKINS=[{name:'J1',trail:C.ph2,head:C.white},{name:'J2',trail:C.amb,head:C.white}];
+  const SKINS=[{name:T('J1'),trail:C.ph2,head:C.white},{name:T('J2'),trail:C.amb,head:C.white}];
   const cv=api.canvas(W,H,600),cx=cv.cx;
   let grid,bikes,acc,stepMs,players=1,lastMode=0,wins=[0,0],streak=0,crashT=0,result=null,ticks;
   const free=(x,y)=>x>=0&&y>=0&&x<GW&&y<GH&&!grid[y*GW+x];
@@ -19,8 +19,8 @@ RC.make['motos']=function(api){
     acc=0;ticks=0;stepMs=Math.max(42,70-streak*2);crashT=0;result=null;stats();
   }
   function stats(){
-    if(players===1)api.setStats([['Racha',streak],['Récord',api.best()]]);
-    else api.setStats([['J1',wins[0]],['J2',wins[1]]]);
+    if(players===1)api.setStats([[T('Racha'),streak],[T('Récord'),api.best()]]);
+    else api.setStats([[T('J1'),wins[0]],[T('J2'),wins[1]]]);
   }
   function steer(b,k){
     const d=DIRS[k],last=b.queue.length?b.queue[b.queue.length-1]:b.dir;
@@ -67,14 +67,14 @@ RC.make['motos']=function(api){
   function finish(){
     const r=result;
     if(players===1){
-      if(r===0){streak++;api.submit(streak);api.sfx('win');stats();return f.over('¡Ronda ganada!',[`Racha: ${streak}`,'La máquina va un poco más rápido en cada ronda.'])}
+      if(r===0){streak++;api.submit(streak);api.sfx('win');stats();return f.over(T('¡Ronda ganada!'),[T('Racha: {0}',streak),T('La máquina va un poco más rápido en cada ronda.')])}
       const lost=streak;streak=0;stats();api.sfx('lose');
       if(lost)api.online(lost);
-      return f.over(r===-1?'¡Choque frontal!':'Te has estrellado',[lost?`Tu racha: ${lost}`:'La máquina gana esta ronda.',`Récord: ${api.best()}`]);
+      return f.over(r===-1?T('¡Choque frontal!'):T('Te has estrellado'),[lost?T('Tu racha: {0}',lost):T('La máquina gana esta ronda.'),T('Récord: {0}',api.best())]);
     }
-    if(r===-1){api.sfx('draw');return f.over('¡Empate!',['Las dos motos se han estrellado a la vez.',`Rondas: J1 ${wins[0]} – ${wins[1]} J2`])}
+    if(r===-1){api.sfx('draw');return f.over(T('¡Empate!'),[T('Las dos motos se han estrellado a la vez.'),T('Rondas: J1 {0} – {1} J2',wins[0],wins[1])])}
     wins[r]++;stats();api.sfx('win');
-    f.over(`¡Gana ${SKINS[r].name}!`,[`${SKINS[1-r].name} se ha estrellado.`,`Rondas: J1 ${wins[0]} – ${wins[1]} J2`]);
+    f.over(T('¡Gana {0}!',SKINS[r].name),[T('{0} se ha estrellado.',SKINS[1-r].name),T('Rondas: J1 {0} – {1} J2',wins[0],wins[1])]);
   }
   function step(dt){
     if(crashT>0){crashT-=dt/1000;if(crashT<=0)finish();return}
@@ -96,13 +96,13 @@ RC.make['motos']=function(api){
       cx.fillStyle=b.dead?(blink?C.white:C.red):k.head;cx.fillRect(b.x*CS-1,b.y*CS-1,CS+2,CS+2);
       cx.shadowBlur=0;
     }
-    if(f&&f.state==='play'&&ticks<12)text(cx,'¡YA!',W/2,H/2-30,10,C.amb);
+    if(f&&f.state==='play'&&ticks<12)text(cx,T('¡YA!'),W/2,H/2-30,10,C.amb);
   }
   cv.draw=render;
   const f=api.flow({
-    title:'Motos de luz',
-    lines:['Tu moto deja una estela que no se borra. No choques con los muros ni con ninguna estela.','A dobles: J1 (verde) con WASD o la cruceta, J2 (ámbar) con las flechas. En el móvil, desliza en tu mitad.'],
-    modes:[['1 jugador',1],['2 jugadores',2]],reset,step,render
+    title:T('Motos de luz'),
+    lines:[T('Tu moto deja una estela que no se borra. No choques con los muros ni con ninguna estela.'),T('A dobles: J1 (verde) con WASD o la cruceta, J2 (ámbar) con las flechas. En el móvil, desliza en tu mitad.')],
+    modes:[[T('1 jugador'),1],[T('2 jugadores'),2]],reset,step,render
   });
   // en el móvil: deslizar en la mitad propia del tablero
   let t0=null;

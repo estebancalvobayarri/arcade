@@ -49,6 +49,8 @@ button{font:inherit;color:inherit}
 .tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--case2);box-shadow:0 2px 0 var(--edge);cursor:pointer;font-size:15px}
 .tog::before{content:'';width:10px;height:10px;border-radius:50%;background:#7a6f58}
 .tog.inst::before{background:var(--ph2)}
+.tog.lang{font-family:inherit;appearance:none;-webkit-appearance:none;padding:0 34px 0 14px;background:var(--case2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232a2620'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink)}
+.tog.lang::before{content:none}
 .inst[hidden],.ihelp[hidden]{display:none}
 .ihelp{margin:0 4px 14px;padding:10px 14px;border-radius:10px;background:var(--case2);font-size:15px}
 .ihelp button{margin-left:8px;border:0;background:none;font:inherit;text-decoration:underline;cursor:pointer;min-height:32px}
@@ -244,53 +246,55 @@ button{font:inherit;color:inherit}
     <div class="stripes" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--org)"></i><i style="background:var(--yel)"></i></div>
     <p class="brand">RETROCADE</p>
     <div class="tg">
-      <button class="tog" id="tSound" aria-pressed="true">Sonido</button>
-      <button class="tog" id="tCrt" aria-pressed="true">Efecto CRT</button>
-      <button class="tog inst" id="tInstall" hidden>Instalar app</button>
+      <select class="tog lang" id="tLang" aria-label="Idioma" data-t-aria></select>
+      <button class="tog" id="tSound" aria-pressed="true" data-t>Sonido</button>
+      <button class="tog" id="tCrt" aria-pressed="true" data-t>Efecto CRT</button>
+      <button class="tog inst" id="tInstall" hidden data-t>Instalar app</button>
     </div>
   </header>
-  <p class="ihelp" id="iosHelp" hidden>Para instalar Retrocade en el iPhone o iPad, ábrela en <b>Safari</b>, pulsa <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y luego <b>Añadir a pantalla de inicio</b>. Si la has abierto desde WhatsApp u otra app, ábrela antes en Safari.<button type="button" id="iosClose">Entendido</button></p>
+  <p class="ihelp" id="iosHelp" hidden><span data-t>Para instalar Retrocade en el iPhone o iPad, ábrela en <b>Safari</b>, pulsa <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y luego <b>Añadir a pantalla de inicio</b>. Si la has abierto desde WhatsApp u otra app, ábrela antes en Safari.</span><button type="button" id="iosClose" data-t>Entendido</button></p>
   <div class="bezel"><section class="screen crt" id="screen" aria-live="off"></section></div>
   <div class="panel">
     <div class="pad">
-      <div class="dpad" aria-label="Cruceta">
-        <button data-k="up" aria-label="Arriba">▲</button><button data-k="left" aria-label="Izquierda">◀</button><span></span>
-        <button data-k="right" aria-label="Derecha">▶</button><button data-k="down" aria-label="Abajo">▼</button>
+      <div class="dpad" aria-label="Cruceta" data-t-aria>
+        <button data-k="up" aria-label="Arriba" data-t-aria>▲</button><button data-k="left" aria-label="Izquierda" data-t-aria>◀</button><span></span>
+        <button data-k="right" aria-label="Derecha" data-t-aria>▶</button><button data-k="down" aria-label="Abajo" data-t-aria>▼</button>
       </div>
       <div class="ab">
-        <label class="b"><button data-k="b" aria-label="B: volver al menú"></button>B</label>
-        <label><button data-k="a" aria-label="A: acción"></button>A</label>
+        <label class="b"><button data-k="b" aria-label="B: volver al menú" data-t-aria></button>B</label>
+        <label><button data-k="a" aria-label="A: acción" data-t-aria></button>A</label>
       </div>
     </div>
-    <p class="help">Teclado: <kbd>←↑↓→</kbd> o <kbd>WASD</kbd> para moverte, <kbd>Espacio</kbd> = A, <kbd>Esc</kbd> = B (menú). A dobles, J1 usa <kbd>WASD</kbd> o la cruceta y J2 las <kbd>flechas</kbd>; en el móvil, cada uno desliza en su mitad del tablero.</p>
+    <p class="help" data-t>Teclado: <kbd>←↑↓→</kbd> o <kbd>WASD</kbd> para moverte, <kbd>Espacio</kbd> = A, <kbd>Esc</kbd> = B (menú). A dobles, J1 usa <kbd>WASD</kbd> o la cruceta y J2 las <kbd>flechas</kbd>; en el móvil, cada uno desliza en su mitad del tablero.</p>
   </div>
 </main>
-<p class="foot">Juegos retro para 1 o 2 jugadores, que también funcionan sin conexión. Tu récord personal se guarda en este dispositivo y el top 25 de cada juego es online, compartido por todos los jugadores.</p>
+<p class="foot" data-t>Juegos retro para 1 o 2 jugadores, que también funcionan sin conexión. Tu récord personal se guarda en este dispositivo y el top 25 de cada juego es online, compartido por todos los jugadores.</p>
 <p class="foot cnt" id="counts" hidden></p>
-<p class="foot cred"><a href="https://ecwebdesign.es" target="_blank" rel="noopener"><img src="iconos/credito-pixel.svg" width="126" height="16" alt="Diseño y web: Esteban Calvo"></a></p>
-<script src="js/nucleo.js?v=23"></script>
-<script src="js/imagen-records.js?v=23"></script>
-<script src="js/juegos/tres-en-raya.js?v=23"></script>
-<script src="js/juegos/minas.js?v=23"></script>
-<script src="js/juegos/cuatro-en-linea.js?v=23"></script>
-<script src="js/juegos/memoria.js?v=23"></script>
-<script src="js/juegos/serpiente.js?v=23"></script>
-<script src="js/juegos/paletas.js?v=23"></script>
-<script src="js/juegos/rompemuros.js?v=23"></script>
-<script src="js/juegos/pajaro.js?v=23"></script>
-<script src="js/juegos/invasores.js?v=23"></script>
-<script src="js/juegos/bloques.js?v=23"></script>
-<script src="js/juegos/rocas.js?v=23"></script>
-<script src="js/juegos/reversi.js?v=23"></script>
-<script src="js/juegos/motos.js?v=23"></script>
-<script src="js/juegos/rana.js?v=23"></script>
-<script src="js/juegos/alunizaje.js?v=23"></script>
-<script src="js/juegos/flota.js?v=23"></script>
-<script src="js/juegos/cajas.js?v=23"></script>
-<script src="js/juegos/codigo.js?v=23"></script>
-<script src="js/juegos/artilleria.js?v=23"></script>
-<script src="js/juegos/misiles.js?v=23"></script>
-<script src="js/juegos/ciempies.js?v=23"></script>
-<script src="js/juegos/laberinto.js?v=23"></script>
+<p class="foot cred"><a href="https://ecwebdesign.es" target="_blank" rel="noopener"><img src="iconos/credito-pixel.svg" width="126" height="16" alt="Diseño y web: Esteban Calvo" data-t-alt></a></p>
+<script src="js/idiomas.js?v=24"></script>
+<script src="js/nucleo.js?v=24"></script>
+<script src="js/imagen-records.js?v=24"></script>
+<script src="js/juegos/tres-en-raya.js?v=24"></script>
+<script src="js/juegos/minas.js?v=24"></script>
+<script src="js/juegos/cuatro-en-linea.js?v=24"></script>
+<script src="js/juegos/memoria.js?v=24"></script>
+<script src="js/juegos/serpiente.js?v=24"></script>
+<script src="js/juegos/paletas.js?v=24"></script>
+<script src="js/juegos/rompemuros.js?v=24"></script>
+<script src="js/juegos/pajaro.js?v=24"></script>
+<script src="js/juegos/invasores.js?v=24"></script>
+<script src="js/juegos/bloques.js?v=24"></script>
+<script src="js/juegos/rocas.js?v=24"></script>
+<script src="js/juegos/reversi.js?v=24"></script>
+<script src="js/juegos/motos.js?v=24"></script>
+<script src="js/juegos/rana.js?v=24"></script>
+<script src="js/juegos/alunizaje.js?v=24"></script>
+<script src="js/juegos/flota.js?v=24"></script>
+<script src="js/juegos/cajas.js?v=24"></script>
+<script src="js/juegos/codigo.js?v=24"></script>
+<script src="js/juegos/artilleria.js?v=24"></script>
+<script src="js/juegos/misiles.js?v=24"></script>
+<script src="js/juegos/ciempies.js?v=24"></script>
+<script src="js/juegos/laberinto.js?v=24"></script>
 </body>
 </html>

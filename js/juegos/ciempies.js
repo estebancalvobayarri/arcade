@@ -9,7 +9,7 @@ RC.make['ciempies']=function(api){
   const cv=api.canvas(W,H,400),cx=cv.cx;
   let touching=false,shrooms,segs,player,shot,spider,score,lives,wave,tick,tickMs,deadT,booms,extra,spiderT;
   const sk=(c,r)=>r*COLS+c;
-  function stats(){api.setStats([['Puntos',score],['Vidas',lives],['Oleada',wave],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Vidas'),lives],[T('Oleada'),wave],[T('Récord'),api.best()]])}
   function newCentipede(){
     segs=[];const len=Math.max(6,LEN-Math.floor((wave-1)/2)),col=Math.floor(Math.random()*(COLS-len));
     for(let i=0;i<len;i++)segs.push({c:col+len-1-i,r:0,dir:1,vd:1,pc:col+len-1-i,pr:0});
@@ -49,7 +49,7 @@ RC.make['ciempies']=function(api){
     if(deadT>0){
       deadT-=s;
       if(deadT<=0){
-        if(lives<=0){const r=api.submit(score);api.online(score);return flow.over('Fin de partida',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])}
+        if(lives<=0){const r=api.submit(score);api.online(score);return flow.over(T('Fin de partida'),[T('Puntos: {0} · oleada {1}',score,wave),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)])}
         newCentipede();player.x=W/2;player.y=(ROWS-2)*CS;stats();
       }
       return;
@@ -132,10 +132,10 @@ RC.make['ciempies']=function(api){
     }
     if(shot){cx.fillStyle=C.white;cx.fillRect(shot.x-.5,shot.y-3,1,4)}
     for(const b of booms){cx.fillStyle=b.col;const r=2+b.t*16;cx.globalAlpha=1-b.t/.4;for(let k=0;k<8;k++){const a=k*Math.PI/4;cx.fillRect(b.x+Math.cos(a)*r-1,b.y+Math.sin(a)*r-1,2,2)}cx.globalAlpha=1}
-    if(flow.state==='play'&&wave>1&&tick<300&&segs.every(g=>g.r<2))text(cx,`OLEADA ${wave}`,W/2,H/2,8,C.amb);
+    if(flow.state==='play'&&wave>1&&tick<300&&segs.every(g=>g.r<2))text(cx,T('OLEADA {0}',wave),W/2,H/2,8,C.amb);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Ciempiés',lines:['Dispara al ciempiés antes de que llegue abajo. Si le das en medio, se parte en dos. Cuidado con la araña.','Cruceta, WASD o flechas: moverte · A (mantener): disparar. En el móvil, arrastra el dedo por la zona de abajo para moverte y disparar.'],reset,step,render});
+  const flow=api.flow({title:T('Ciempiés'),lines:[T('Dispara al ciempiés antes de que llegue abajo. Si le das en medio, se parte en dos. Cuidado con la araña.'),T('Cruceta, WASD o flechas: moverte · A (mantener): disparar. En el móvil, arrastra el dedo por la zona de abajo para moverte y disparar.')],reset,step,render});
   // en el móvil: arrastrar mueve la nave hacia el dedo y dispara mientras se toca
   const follow=e=>{const p=cv.local(e);player.tx=p.x;player.ty=p.y};
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();touching=true;follow(e)});

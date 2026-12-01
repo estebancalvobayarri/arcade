@@ -28,7 +28,7 @@ function fit(cx,s,x,y,font,size,color,maxW,align='center'){
 }
 // Recorta con "…" lo que no quepa.
 function clip(cx,s,maxW){if(cx.measureText(s).width<=maxW)return s;while(s.length>1&&cx.measureText(s+'…').width>maxW)s=s.slice(0,-1);return s+'…'}
-const fecha=()=>new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+const fecha=()=>new Date().toLocaleDateString(I18N.locale,{day:'numeric',month:'long',year:'numeric'});
 
 // Carcasa beige, monitor y panel inferior (franjas, dirección, cruceta y botones). Devuelve el contexto.
 function base(){
@@ -53,7 +53,7 @@ function finish({cv,cx}){
   cx.fillStyle='rgba(0,0,0,.16)';for(let y=SCR.y;y<SCR.y+SCR.h;y+=4)cx.fillRect(SCR.x,y,SCR.w,1.5);
   const v=cx.createRadialGradient(W/2,SCR.y+SCR.h/2,SCR.h*.35,W/2,SCR.y+SCR.h/2,SCR.h*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');
   cx.fillStyle=v;cx.fillRect(SCR.x,SCR.y,SCR.w,SCR.h);cx.restore();
-  return new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error('No se ha podido crear la imagen')),'image/png'));
+  return new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error(T('No se ha podido crear la imagen'))),'image/png'));
 }
 function title(cx,y){
   cx.save();txt(cx,'RETROCADE',W/2+6,y+6,PIX,68,'#7a5214');cx.restore();
@@ -66,12 +66,12 @@ function sprite(cx,rows,x,y,px,col){cx.fillStyle=col;rows.forEach((r,i)=>[...r].
 async function lista(o){
   await fonts();const b=base(),cx=b.cx;
   title(cx,190);
-  txt(cx,'TOP 25 ONLINE',W/2,282,PIX,30,C.ph);
+  txt(cx,T('TOP 25 ONLINE'),W/2,282,PIX,30,C.ph);
   fit(cx,o.game.toUpperCase(),W/2,372,PIX,46,C.white,800);
-  txt(cx,[o.variant&&`Nivel ${o.variant.toLowerCase()}`,o.unit].filter(Boolean).join(' · '),W/2,432,VT,44,C.ph2);
+  txt(cx,[o.variant&&T('Nivel {0}',o.variant.toLowerCase()),o.unit].filter(Boolean).join(' · '),W/2,432,VT,44,C.ph2);
   cx.fillStyle=C.dim;cx.fillRect(SCR.x+60,466,SCR.w-120,3);
   const top=506,rowH=39.5,me=(o.me||'').trim().toLowerCase();
-  if(!o.rows.length)txt(cx,'Todavía no hay récords. ¡Sé el primero!',W/2,800,VT,48,C.ph2);
+  if(!o.rows.length)txt(cx,T('Todavía no hay récords. ¡Sé el primero!'),W/2,800,VT,48,C.ph2);
   o.rows.slice(0,25).forEach((r,i)=>{
     const y=top+i*rowH+rowH/2,mine=me&&r.name.trim().toLowerCase()===me;
     let col=i<3?C.amb:C.ph;
@@ -88,15 +88,15 @@ async function puesto(o){
   await fonts();const b=base(),cx=b.cx;
   title(cx,190);
   sprite(cx,TROPHY,W/2-11*13/2,282,13,C.amb);
-  txt(cx,'¡NUEVO RÉCORD!',W/2,486,PIX,40,C.ph);
+  txt(cx,T('¡NUEVO RÉCORD!'),W/2,486,PIX,40,C.ph);
   fit(cx,`${o.rank}.º`,W/2,676,PIX,210,C.amb,760);
-  txt(cx,'en el top 25 online',W/2,836,VT,56,C.ph2);
+  txt(cx,T('en el top 25 online'),W/2,836,VT,56,C.ph2);
   fit(cx,o.name,W/2,958,PIX,66,C.white,780);
   cx.fillStyle=C.dim;cx.fillRect(SCR.x+120,1040,SCR.w-240,3);
   fit(cx,o.game.toUpperCase(),W/2,1112,PIX,42,C.ph,780);
-  if(o.variant)txt(cx,`Nivel ${o.variant.toLowerCase()}`,W/2,1172,VT,48,C.ph2);
+  if(o.variant)txt(cx,T('Nivel {0}',o.variant.toLowerCase()),W/2,1172,VT,48,C.ph2);
   fit(cx,o.scoreText,W/2,1296,VT,124,C.amb,780);
-  txt(cx,'¿Me superas?',W/2,1436,PIX,40,C.white);
+  txt(cx,T('¿Me superas?'),W/2,1436,PIX,40,C.white);
   txt(cx,fecha(),W/2,1518,VT,36,C.ph2);
   return finish(b);
 }

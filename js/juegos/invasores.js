@@ -17,7 +17,7 @@ RC.make['invasores']=function(api){
   const BUNKER=["..#####..",".#######.","#########","#########","###...###","##.....##"];
   const cv=api.canvas(W,H,620),cx=cv.cx;
   let ship,shots,bombs,aliens,fx,fy,dir,stepT,frame,bombT,wave,score,lives,blocks,booms,saucer,saucerT,inv,beat,ptr=null,deadT;
-  function stats(){api.setStats([['Puntos',score],['Vidas',lives],['Oleada',wave],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Vidas'),lives],[T('Oleada'),wave],[T('Récord'),api.best()]])}
   function buildWave(){
     aliens=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)aliens.push({r,c,t:ROWTYPE[r],alive:true});
     fx=(W-COLS*DX)/2;fy=28+Math.min(4,wave-1)*8;dir=1;stepT=0;frame=0;bombT=1.5;shots=[];bombs=[];saucer=null;saucerT=12+Math.random()*10;
@@ -35,7 +35,7 @@ RC.make['invasores']=function(api){
   function hitBunker(p){const i=blocks.findIndex(b=>p.x>=b.x-1&&p.x<=b.x+b.s+1&&p.y>=b.y&&p.y<=b.y+b.s);if(i<0)return false;blocks.splice(i,1);return true}
   function playerHit(){
     lives--;stats();api.sfx('boom');boom(ship.x,PY,C.ph);deadT=1.2;bombs=[];
-    if(lives<=0){const r=api.submit(score);api.online(score);setTimeout(()=>{if(flow.state==='play')flow.over('Invasión completada',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},700)}
+    if(lives<=0){const r=api.submit(score);api.online(score);setTimeout(()=>{if(flow.state==='play')flow.over(T('Invasión completada'),[T('Puntos: {0} · oleada {1}',score,wave),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)])},700)}
   }
   function step(dt){
     const s=dt/1000;
@@ -111,7 +111,7 @@ RC.make['invasores']=function(api){
     for(let i=0;i<lives-1;i++)sprite(cx,SHIP,8+i*18,H-6,1,C.ph2);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Invasores',lines:['Detén la invasión antes de que lleguen al suelo.','←/→ mover · A o ↑ disparar. En el móvil: mantén el dedo en la pantalla para moverte y disparar.'],reset,step,render});
+  const flow=api.flow({title:T('Invasores'),lines:[T('Detén la invasión antes de que lleguen al suelo.'),T('←/→ mover · A o ↑ disparar. En el móvil: mantén el dedo en la pantalla para moverte y disparar.')],reset,step,render});
   let ptrDown=false;
   cv.pit.addEventListener('pointerdown',e=>{ptrDown=true;ptr=cv.local(e).x;cv.pit.setPointerCapture(e.pointerId)});
   cv.pit.addEventListener('pointermove',e=>{if(ptrDown)ptr=cv.local(e).x});

@@ -27,7 +27,7 @@ RC.make['alunizaje']=function(api){
     ship={x:30+Math.random()*(W-60),y:22,vx:(Math.random()-.5)*30,vy:0,a:0,fuel:FUEL};
     phase='fly';phaseT=0;msgTxt='';
   }
-  function stats(){api.setStats([['Puntos',score],['Naves',lives],['Nivel',level],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Naves'),lives],[T('Nivel'),level],[T('Récord'),api.best()]])}
   function reset(){score=0;lives=3;level=1;parts=[];gravity=24;ground=makeGround();newShip();stats()}
   function burst(x,y,n,col){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=15+Math.random()*55;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,t:.5+Math.random()*.7,col})}}
   // los pies de la nave, girados con ella
@@ -38,10 +38,10 @@ RC.make['alunizaje']=function(api){
     if(pad&&soft){
       const pts=50*pad.m+Math.floor(ship.fuel/10)*pad.m;
       score+=pts;ship.y=pad.y-6;ship.vx=ship.vy=0;ship.a=0;
-      phase='landed';phaseT=1.8;msgTxt=`¡ALUNIZAJE! +${pts}`;api.sfx('win');stats();
+      phase='landed';phaseT=1.8;msgTxt=T('¡ALUNIZAJE! +{0}',pts);api.sfx('win');stats();
     }else{
       phase='crash';phaseT=1.6;lives--;
-      msgTxt=!pad?'FUERA DE PLATAFORMA':Math.abs(ship.a)>SAFE_A?'NAVE TORCIDA':'DEMASIADO RÁPIDO';
+      msgTxt=!pad?T('FUERA DE PLATAFORMA'):Math.abs(ship.a)>SAFE_A?T('NAVE TORCIDA'):T('DEMASIADO RÁPIDO');
       burst(ship.x,ship.y,30,C.org);burst(ship.x,ship.y,12,C.white);api.sfx('boom');stats();
     }
   }
@@ -54,7 +54,7 @@ RC.make['alunizaje']=function(api){
       if(phaseT<=0){
         if(phase==='landed'){level++;gravity=Math.min(40,24+(level-1)*2.5);ground=makeGround();newShip()}
         else if(lives>0){newShip()}
-        else{const r=api.submit(score);api.online(score);return flow.over('Sin naves',[`Puntos: ${score} · nivel ${level}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])}
+        else{const r=api.submit(score);api.online(score);return flow.over(T('Sin naves'),[T('Puntos: {0} · nivel {1}',score,level),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)])}
       }
       thrusting=false;return;
     }
@@ -95,17 +95,17 @@ RC.make['alunizaje']=function(api){
     cx.globalAlpha=1;
     // panel de instrumentos: en verde si el valor es seguro para posarse, en rojo si no
     const ok=(v,lim)=>Math.abs(v)<=lim?C.ph:C.red;
-    text(cx,'COMB',8,10,6,C.ph2,'left');
+    text(cx,T('COMB'),8,10,6,C.ph2,'left');
     cx.strokeStyle=C.ph2;cx.lineWidth=1;cx.strokeRect(38,6,60,7);
     cx.fillStyle=ship.fuel<FUEL*.2?C.red:C.amb;cx.fillRect(39,7,58*ship.fuel/FUEL,5);
-    text(cx,'V.HOR '+Math.round(ship.vx),W-8,10,6,ok(ship.vx,SAFE_VX),'right');
-    text(cx,'V.VER '+Math.round(ship.vy),W-8,20,6,ok(ship.vy,SAFE_VY),'right');
-    text(cx,'ÁNGULO '+Math.round(ship.a*57.3)+'°',W-8,30,6,ok(ship.a,SAFE_A),'right');
+    text(cx,T('V.HOR ')+Math.round(ship.vx),W-8,10,6,ok(ship.vx,SAFE_VX),'right');
+    text(cx,T('V.VER ')+Math.round(ship.vy),W-8,20,6,ok(ship.vy,SAFE_VY),'right');
+    text(cx,T('ÁNGULO ')+Math.round(ship.a*57.3)+'°',W-8,30,6,ok(ship.a,SAFE_A),'right');
     if(msgTxt)text(cx,msgTxt,W/2,H/2-40,8,phase==='landed'?C.amb:C.red);
-    else if(flow&&flow.state==='play'&&ship.fuel<=0)text(cx,'SIN COMBUSTIBLE',W/2,H/2-40,8,C.red);
+    else if(flow&&flow.state==='play'&&ship.fuel<=0)text(cx,T('SIN COMBUSTIBLE'),W/2,H/2-40,8,C.red);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Alunizaje',lines:['Pósate en una plataforma ámbar despacio y con la nave derecha. Las más estrechas multiplican más.','←/→ girar · ↑ o A propulsar. Vigila el combustible y los indicadores: en rojo no es seguro.'],reset,step,render});
+  const flow=api.flow({title:T('Alunizaje'),lines:[T('Pósate en una plataforma ámbar despacio y con la nave derecha. Las más estrechas multiplican más.'),T('←/→ girar · ↑ o A propulsar. Vigila el combustible y los indicadores: en rojo no es seguro.')],reset,step,render});
   flow.intro();
   return{onKey(k){flow.key(k)}};
 };

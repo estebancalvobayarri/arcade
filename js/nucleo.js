@@ -44,30 +44,30 @@ RC.sprite=(cx,rows,x,y,px,color)=>{cx.fillStyle=color;for(let r=0;r<rows.length;
 RC.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- Catálogo ---------- */
-const LEVELS=['Nivel 1 · Lógica y cuadrícula','Nivel 2 · Acción y reflejos','Nivel 3 · Arcade clásico'];
+const LEVELS=[T('Nivel 1 · Lógica y cuadrícula'),T('Nivel 2 · Acción y reflejos'),T('Nivel 3 · Arcade clásico')];
 const GAMES=[
-  {lvl:0,id:'tres-en-raya',name:'Tres en raya',desc:'Contra la máquina o a dos jugadores.',duo:1,rec:n=>`mejor racha ${n}`},
-  {lvl:0,id:'minas',name:'Minas',desc:'Despeja el campo sin pisar ninguna.',rec:n=>`${n} victorias`},
-  {lvl:0,id:'cuatro-en-linea',name:'Cuatro en línea',desc:'Deja caer fichas y alinea cuatro.',duo:1,rec:n=>`mejor racha ${n}`},
-  {lvl:0,id:'memoria',name:'Memoria de colores',desc:'Repite la secuencia, cada vez más larga.',duo:1},
-  {lvl:0,id:'reversi',name:'Reversi',desc:'Encierra las fichas rivales y dales la vuelta.',duo:1,rec:n=>`mejor racha ${n}`},
-  {lvl:0,id:'flota',name:'Hundir la flota',desc:'Agua, tocado y hundido.',duo:1,rec:n=>`mejor: ${n} disparos`},
-  {lvl:0,id:'cajas',name:'Cajas',desc:'Empuja cada caja a su sitio.',rec:n=>`${n} niveles resueltos`},
-  {lvl:0,id:'codigo',name:'Código',desc:'Descifra la combinación de colores.'},
-  {lvl:1,id:'serpiente',name:'Serpiente',desc:'Come, crece y no te muerdas. Duelo a dos.',duo:1},
-  {lvl:1,id:'paletas',name:'Paletas',desc:'El tenis de mesa de toda la vida.',duo:1,rec:n=>`mejor racha ${n}`},
-  {lvl:1,id:'rompemuros',name:'Rompemuros',desc:'Pelota, pala y un muro de ladrillos.'},
-  {lvl:1,id:'pajaro',name:'Pájaro saltarín',desc:'Aletea entre las tuberías.'},
-  {lvl:1,id:'motos',name:'Motos de luz',desc:'Deja tu estela y encierra al rival.',duo:1,rec:n=>`mejor racha ${n}`},
-  {lvl:1,id:'rana',name:'Rana',desc:'Cruza la carretera y el río.'},
-  {lvl:1,id:'artilleria',name:'Artillería',desc:'Ángulo, potencia y viento: acierta al rival.',duo:1,rec:n=>`mejor racha ${n}`},
-  {lvl:2,id:'invasores',name:'Invasores',desc:'Oleadas de alienígenas en formación.'},
-  {lvl:2,id:'bloques',name:'Bloques',desc:'Encaja piezas y completa líneas.'},
-  {lvl:2,id:'rocas',name:'Rocas espaciales',desc:'Gira, dispara y esquiva.'},
-  {lvl:2,id:'alunizaje',name:'Alunizaje',desc:'Pósate en la luna sin estrellarte.'},
-  {lvl:2,id:'misiles',name:'Defensa de misiles',desc:'Protege las ciudades del bombardeo.'},
-  {lvl:2,id:'ciempies',name:'Ciempiés',desc:'Dispara al ciempiés entre las setas.'},
-  {lvl:2,id:'laberinto',name:'Laberinto',desc:'Recoge los puntos y esquiva los virus.'}
+  {lvl:0,id:'tres-en-raya',name:T('Tres en raya'),desc:T('Contra la máquina o a dos jugadores.'),duo:1,rec:n=>T('mejor racha {0}',n)},
+  {lvl:0,id:'minas',name:T('Minas'),desc:T('Despeja el campo sin pisar ninguna.'),rec:n=>T('{0} victorias',n)},
+  {lvl:0,id:'cuatro-en-linea',name:T('Cuatro en línea'),desc:T('Deja caer fichas y alinea cuatro.'),duo:1,rec:n=>T('mejor racha {0}',n)},
+  {lvl:0,id:'memoria',name:T('Memoria de colores'),desc:T('Repite la secuencia, cada vez más larga.'),duo:1},
+  {lvl:0,id:'reversi',name:T('Reversi'),desc:T('Encierra las fichas rivales y dales la vuelta.'),duo:1,rec:n=>T('mejor racha {0}',n)},
+  {lvl:0,id:'flota',name:T('Hundir la flota'),desc:T('Agua, tocado y hundido.'),duo:1,rec:n=>T('mejor: {0} disparos',n)},
+  {lvl:0,id:'cajas',name:T('Cajas'),desc:T('Empuja cada caja a su sitio.'),rec:n=>T('{0} niveles resueltos',n)},
+  {lvl:0,id:'codigo',name:T('Código'),desc:T('Descifra la combinación de colores.')},
+  {lvl:1,id:'serpiente',name:T('Serpiente'),desc:T('Come, crece y no te muerdas. Duelo a dos.'),duo:1},
+  {lvl:1,id:'paletas',name:T('Paletas'),desc:T('El tenis de mesa de toda la vida.'),duo:1,rec:n=>T('mejor racha {0}',n)},
+  {lvl:1,id:'rompemuros',name:T('Rompemuros'),desc:T('Pelota, pala y un muro de ladrillos.')},
+  {lvl:1,id:'pajaro',name:T('Pájaro saltarín'),desc:T('Aletea entre las tuberías.')},
+  {lvl:1,id:'motos',name:T('Motos de luz'),desc:T('Deja tu estela y encierra al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
+  {lvl:1,id:'rana',name:T('Rana'),desc:T('Cruza la carretera y el río.')},
+  {lvl:1,id:'artilleria',name:T('Artillería'),desc:T('Ángulo, potencia y viento: acierta al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
+  {lvl:2,id:'invasores',name:T('Invasores'),desc:T('Oleadas de alienígenas en formación.')},
+  {lvl:2,id:'bloques',name:T('Bloques'),desc:T('Encaja piezas y completa líneas.')},
+  {lvl:2,id:'rocas',name:T('Rocas espaciales'),desc:T('Gira, dispara y esquiva.')},
+  {lvl:2,id:'alunizaje',name:T('Alunizaje'),desc:T('Pósate en la luna sin estrellarte.')},
+  {lvl:2,id:'misiles',name:T('Defensa de misiles'),desc:T('Protege las ciudades del bombardeo.')},
+  {lvl:2,id:'ciempies',name:T('Ciempiés'),desc:T('Dispara al ciempiés entre las setas.')},
+  {lvl:2,id:'laberinto',name:T('Laberinto'),desc:T('Recoge los puntos y esquiva los virus.')}
 ];
 
 /* ---------- Récords online (Supabase) ---------- */
@@ -75,17 +75,17 @@ const GAMES=[
 // las funciones arcade_top y arcade_submit, que validan cada envío.
 const ONLINE={url:'https://sqtgnlfsydcecpxtumol.supabase.co',key:'sb_publishable_jlUCcinmm04OR4euF_p8fw_ZBPV-c96'};
 const BOARDS={
-  'tres-en-raya':{unit:'Racha',what:'Victorias seguidas contra la máquina.',variants:[['facil','Fácil'],['dificil','Difícil']]},
-  'minas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:'Menos tiempo en despejar el campo.',variants:[['facil','Fácil'],['medio','Medio'],['dificil','Difícil']]},
-  'cuatro-en-linea':{unit:'Racha',what:'Victorias seguidas contra la máquina.',variants:[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']]},
-  'memoria':{unit:'Rondas',what:'Rondas completadas en modo 1 jugador.'},
-  'serpiente':{unit:'Puntos',what:'Fruta comida en modo 1 jugador.'},
-  'paletas':{unit:'Racha',what:'Partidas ganadas seguidas contra la máquina.'},
-  'reversi':{unit:'Racha',what:'Victorias seguidas contra la máquina.',variants:[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']]},
-  'motos':{unit:'Racha',what:'Rondas ganadas seguidas contra la máquina.'},
-  'flota':{unit:'Disparos',asc:true,what:'Menos disparos para hundir la flota de la máquina.'},
-  'codigo':{unit:'Puntos',what:'Más puntos cuantos menos intentos por código.'},
-  'artilleria':{unit:'Racha',what:'Rondas ganadas seguidas contra la máquina.'},
+  'tres-en-raya':{unit:'Racha',what:T('Victorias seguidas contra la máquina.'),variants:[['facil',T('Fácil')],['dificil',T('Difícil')]]},
+  'minas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en despejar el campo.'),variants:[['facil',T('Fácil')],['medio',T('Medio')],['dificil',T('Difícil')]]},
+  'cuatro-en-linea':{unit:'Racha',what:T('Victorias seguidas contra la máquina.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
+  'memoria':{unit:'Rondas',what:T('Rondas completadas en modo 1 jugador.')},
+  'serpiente':{unit:'Puntos',what:T('Fruta comida en modo 1 jugador.')},
+  'paletas':{unit:'Racha',what:T('Partidas ganadas seguidas contra la máquina.')},
+  'reversi':{unit:'Racha',what:T('Victorias seguidas contra la máquina.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
+  'motos':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
+  'flota':{unit:'Disparos',asc:true,what:T('Menos disparos para hundir la flota de la máquina.')},
+  'codigo':{unit:'Puntos',what:T('Más puntos cuantos menos intentos por código.')},
+  'artilleria':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
   'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
 };
 const fmtScore=(gid,n)=>(BOARDS[gid].fmt||String)(n);
@@ -116,8 +116,8 @@ async function flushCounts(){
       const p=store.get('pend',{});p[g]=(p[g]||0)-n;if(p[g]<=0)delete p[g];store.set('pend',p);
     }
     if(!totals)totals=await rpc('arcade_counts',{});
-    const el=document.getElementById('counts'),f=n=>Number(n||0).toLocaleString('es-ES');
-    el.textContent=`${f(totals.visitantes)} visitantes · ${f(totals.partidas)} partidas jugadas`;el.hidden=false;
+    const el=document.getElementById('counts'),f=n=>Number(n||0).toLocaleString(I18N.locale);
+    el.textContent=T('{0} visitantes · {1} partidas jugadas',f(totals.visitantes),f(totals.partidas));el.hidden=false;
   }catch(e){}finally{flushing=false}
 }
 let boardSel={g:'serpiente',v:''};
@@ -126,57 +126,59 @@ let boardSel={g:'serpiente',v:''};
 const gameName=gid=>(GAMES.find(g=>g.id===gid)||{name:gid}).name;
 const variantName=(gid,v)=>{const x=(BOARDS[gid].variants||[]).find(a=>a[0]===v);return x?x[1]:''};
 function scoreText(gid,n){
-  const u=BOARDS[gid].unit;
-  if(u==='Racha')return `racha de ${n}`;
-  if(u==='Tiempo')return `${n} ${n===1?'segundo':'segundos'}`;
-  const w=u.toLowerCase();return `${n} ${n===1?w.replace(/s$/,''):w}`;
+  const u=BOARDS[gid].unit,one=n===1;
+  if(u==='Racha')return T('racha de {0}',n);
+  if(u==='Tiempo')return one?T('{0} segundo',n):T('{0} segundos',n);
+  if(u==='Rondas')return one?T('{0} ronda',n):T('{0} rondas',n);
+  if(u==='Disparos')return one?T('{0} disparo',n):T('{0} disparos',n);
+  return one?T('{0} punto',n):T('{0} puntos',n);
 }
 // Botón que prepara la imagen en cuanto se crea (así el móvil deja compartirla al pulsar sin esperas).
 function shareImgBtn(label,make,fname,text){
   if(!RC.recImg)return null;
-  const b=document.createElement('button');b.type='button';b.className='btn shimg';b.textContent='Preparando imagen…';b.disabled=true;
+  const b=document.createElement('button');b.type='button';b.className='btn shimg';b.textContent=T('Preparando imagen…');b.disabled=true;
   let blob=null;
-  Promise.resolve().then(make).then(x=>{blob=x;b.disabled=false;b.textContent=label}).catch(()=>{b.textContent='No se ha podido crear la imagen'});
+  Promise.resolve().then(make).then(x=>{blob=x;b.disabled=false;b.textContent=label}).catch(()=>{b.textContent=T('No se ha podido crear la imagen')});
   b.addEventListener('click',async()=>{
     if(!blob)return;sfx('select');
     const r=await RC.recImg.share(blob,fname,text);
-    if(r==='download'){b.textContent='✓ Imagen descargada';setTimeout(()=>{b.textContent=label},2500)}
+    if(r==='download'){b.textContent=T('✓ Imagen descargada');setTimeout(()=>{b.textContent=label},2500)}
   });
   return b;
 }
 function recordBox(gid,score,variant=''){
   const B=BOARDS[gid];if(!B||score==null||(!B.asc&&score<=0))return null;
   const box=document.createElement('div');box.className='rbox';
-  const p=document.createElement('p');p.textContent='Comprobando el top 25 online…';box.append(p);
-  const topBtn=()=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Ver top 25';b.addEventListener('click',()=>{boardSel={g:gid,v:variant};go('records')});return b};
+  const p=document.createElement('p');p.textContent=T('Comprobando el top 25 online…');box.append(p);
+  const topBtn=()=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=T('Ver top 25');b.addEventListener('click',()=>{boardSel={g:gid,v:variant};go('records')});return b};
   const better=(a,b)=>B.asc?a<b:a>b;
   rpc('arcade_top',{p_game:gid,p_variant:variant}).then(rows=>{
     if(!box.isConnected)return;
     const pos=rows.filter(r=>!better(score,r.score)).length+1;
-    if(pos>25){p.textContent=`Para entrar en el top 25 online hace falta ${fmtScore(gid,rows[24].score)}.`;box.append(topBtn());return}
-    p.textContent=`¡Entras en el top 25 online, puesto ${pos}! Escribe tu nombre:`;
+    if(pos>25){p.textContent=T('Para entrar en el top 25 online hace falta {0}.',fmtScore(gid,rows[24].score));box.append(topBtn());return}
+    p.textContent=T('¡Entras en el top 25 online, puesto {0}! Escribe tu nombre:',pos);
     const f=document.createElement('form'),inp=document.createElement('input'),ok=document.createElement('button');
-    inp.maxLength=12;inp.required=true;inp.autocomplete='nickname';inp.placeholder='Tu nombre';inp.setAttribute('aria-label','Tu nombre');inp.value=store.get('nombre','');
-    ok.className='btn';ok.textContent='Guardar';f.append(inp,ok);box.append(f);
+    inp.maxLength=12;inp.required=true;inp.autocomplete='nickname';inp.placeholder=T('Tu nombre');inp.setAttribute('aria-label',T('Tu nombre'));inp.value=store.get('nombre','');
+    ok.className='btn';ok.textContent=T('Guardar');f.append(inp,ok);box.append(f);
     inp.focus({preventScroll:true});inp.select();
     f.addEventListener('submit',e=>{
       e.preventDefault();const name=inp.value.trim();if(!name)return;
-      ok.disabled=inp.disabled=true;store.set('nombre',name);p.textContent='Guardando…';
+      ok.disabled=inp.disabled=true;store.set('nombre',name);p.textContent=T('Guardando…');
       rpc('arcade_submit',{p_game:gid,p_variant:variant,p_name:name,p_score:score})
         .then(rank=>{
-          p.textContent=`Guardado: ${name}, puesto ${rank} del top 25.`;f.remove();
-          const gn=gameName(gid),sb=shareImgBtn('↗ Compartir mi puesto',()=>RC.recImg.puesto({game:gn,variant:variantName(gid,variant),name,rank,scoreText:scoreText(gid,score)}),`retrocade-${gid}-puesto-${rank}.png`,`¡He quedado ${rank}.º en ${gn} en Retrocade! ¿Me superas?`);
+          p.textContent=T('Guardado: {0}, puesto {1} del top 25.',name,rank);f.remove();
+          const gn=gameName(gid),sb=shareImgBtn(T('↗ Compartir mi puesto'),()=>RC.recImg.puesto({game:gn,variant:variantName(gid,variant),name,rank,scoreText:scoreText(gid,score)}),`retrocade-${gid}-puesto-${rank}.png`,T('¡He quedado {0}.º en {1} en Retrocade! ¿Me superas?',rank,gn));
           if(sb)box.append(sb);box.append(topBtn());sfx('win');
         })
-        .catch(err=>{p.textContent='No se ha podido guardar: '+err.message;ok.disabled=inp.disabled=false});
+        .catch(err=>{p.textContent=T('No se ha podido guardar: ')+err.message;ok.disabled=inp.disabled=false});
     });
-  }).catch(()=>{if(box.isConnected)p.textContent='No se ha podido conectar con los récords online.'});
+  }).catch(()=>{if(box.isConnected)p.textContent=T('No se ha podido conectar con los récords online.')});
   return box;
 }
 function showBoard(){
   const ids=GAMES.filter(g=>BOARDS[g.id]&&RC.make[g.id]);
   if(!ids.some(g=>g.id===boardSel.g))boardSel={g:ids[0].id,v:''};
-  screen.innerHTML=`<div class="gbar"><button class="back">◀ Menú</button><h1>Récords online · top 25</h1></div><div class="boardv"><div class="opts"><select class="bsel" aria-label="Juego">${ids.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select><div class="seg bvar"></div></div><p class="bwhat"></p><ol class="tops" aria-live="polite"></ol><div class="bshare"></div></div>`;
+  screen.innerHTML=`<div class="gbar"><button class="back">${T('◀ Menú')}</button><h1>${T('Récords online · top 25')}</h1></div><div class="boardv"><div class="opts"><select class="bsel" aria-label="${T('Juego')}">${ids.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select><div class="seg bvar"></div></div><p class="bwhat"></p><ol class="tops" aria-live="polite"></ol><div class="bshare"></div></div>`;
   screen.querySelector('.back').addEventListener('click',()=>go('inicio'));
   const sel=screen.querySelector('.bsel'),seg=screen.querySelector('.bvar'),what=screen.querySelector('.bwhat'),list=screen.querySelector('.tops'),shareSlot=screen.querySelector('.bshare');
   let req=0;
@@ -187,22 +189,22 @@ function showBoard(){
     sel.value=boardSel.g;
     seg.innerHTML=vs.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===boardSel.v}">${l}</button>`).join('');
     for(const b of seg.children)b.addEventListener('click',()=>{boardSel.v=b.dataset.v;sfx('move');load()});
-    what.textContent=B.what||'Mejores puntuaciones.';
-    list.innerHTML='<li class="empty">Cargando…</li>';shareSlot.textContent='';
+    what.textContent=B.what||T('Mejores puntuaciones.');
+    list.innerHTML=`<li class="empty">${T('Cargando…')}</li>`;shareSlot.textContent='';
     const my=++req;
     rpc('arcade_top',{p_game:boardSel.g,p_variant:boardSel.v}).then(rows=>{
       if(my!==req)return;list.textContent='';
-      if(!rows.length){list.innerHTML='<li class="empty">Todavía no hay récords. ¡Sé el primero!</li>';return}
+      if(!rows.length){list.innerHTML=`<li class="empty">${T('Todavía no hay récords. ¡Sé el primero!')}</li>`;return}
       rows.forEach((r,i)=>{
         const li=document.createElement('li');if(i<3)li.className='podio';
         const d=new Date(r.created_at);
-        for(const [c,t] of [['pos',i+1+'.'],['nom',r.name],['pts',fmtScore(boardSel.g,r.score)],['fec',isNaN(d)?'':d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})]]){const s=document.createElement('span');s.className=c;s.textContent=t;li.append(s)}
+        for(const [c,t] of [['pos',i+1+'.'],['nom',r.name],['pts',fmtScore(boardSel.g,r.score)],['fec',isNaN(d)?'':d.toLocaleDateString(I18N.locale,{day:'numeric',month:'short'})]]){const s=document.createElement('span');s.className=c;s.textContent=t;li.append(s)}
         list.append(li);
       });
       const gid=boardSel.g,v=boardSel.v,gn=gameName(gid);
-      const sb=shareImgBtn('↗ Compartir imagen',()=>RC.recImg.lista({game:gn,variant:variantName(gid,v),unit:BOARDS[gid].unit,rows:rows.map(r=>({name:r.name,score:fmtScore(gid,r.score)})),me:store.get('nombre','')}),`retrocade-top25-${gid}${v?'-'+v:''}.png`,`Top 25 de ${gn} en Retrocade. ¿Entras en la lista?`);
+      const sb=shareImgBtn(T('↗ Compartir imagen'),()=>RC.recImg.lista({game:gn,variant:variantName(gid,v),unit:T(BOARDS[gid].unit),rows:rows.map(r=>({name:r.name,score:fmtScore(gid,r.score)})),me:store.get('nombre','')}),`retrocade-top25-${gid}${v?'-'+v:''}.png`,T('Top 25 de {0} en Retrocade. ¿Entras en la lista?',gn));
       if(sb)shareSlot.append(sb);
-    }).catch(()=>{if(my===req)list.innerHTML='<li class="empty">No se ha podido conectar con los récords online.</li>'});
+    }).catch(()=>{if(my===req)list.innerHTML=`<li class="empty">${T('No se ha podido conectar con los récords online.')}</li>`});
   }
   sel.addEventListener('change',()=>{boardSel={g:sel.value,v:''};load()});
   RC.boardKey=k=>{
@@ -244,14 +246,14 @@ function weekGame(){
 }
 function weekBox(){
   const wk=weekGame();if(!wk)return '';const {g,left}=wk;
-  return `<button class="cart semana" data-id="${g.id}"><span class="tag">★ Juego de la semana</span><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · Jugar ▶</i><span class="cambio">${left===1?'Cambia mañana':`Cambia en ${left} días`}</span></button>`;
+  return `<button class="cart semana" data-id="${g.id}"><span class="tag">${T('★ Juego de la semana')}</span><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?T('1–2 jugadores'):T('1 jugador')} · ${T('Jugar ▶')}</i><span class="cambio">${left===1?T('Cambia mañana'):T('Cambia en {0} días',left)}</span></button>`;
 }
 function showMenu(){
   // Al abrir la página (o volver de los récords) todo empieza plegado y sin ninguna caja resaltada;
   // solo al volver de una partida se reabre su nivel y se enfoca ese juego.
   const openLvl=lastGame?Number(store.get('menuNivel',-1)):-1;
-  const cart=g=>{const ok=!!RC.make[g.id],n=Number(store.get('rec:'+g.id,0))||0;return `<li><button class="cart" ${ok?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?'1–2 jugadores':'1 jugador'} · ${ok?`${n?(g.rec?g.rec(n):`récord ${n}`)+' · ':''}Jugar ▶`:'Próximamente'}</i></button></li>`};
-  screen.innerHTML=`<div class="menu">${weekBox()}<h1>Elige un juego<span class="cur" aria-hidden="true">▮</span></h1><p class="hint"><span class="hk">Mueve con la cruceta y pulsa A, o haz clic.</span><span class="ht">Toca un juego para jugar.</span></p><button class="cart top25" data-id="records"><b>★ Récords online</b><small>El top 25 de cada juego, compartido por todos los jugadores.</small></button>${LEVELS.map((l,li)=>{const gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;return `<h2><button class="lvl" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${gs.length} juegos</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
+  const cart=g=>{const ok=!!RC.make[g.id],n=Number(store.get('rec:'+g.id,0))||0;return `<li><button class="cart" ${ok?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?T('1–2 jugadores'):T('1 jugador')} · ${ok?(n?(g.rec?g.rec(n):T('récord {0}',n))+' · ':'')+T('Jugar ▶'):T('Próximamente')}</i></button></li>`};
+  screen.innerHTML=`<div class="menu">${weekBox()}<h1>${T('Elige un juego')}<span class="cur" aria-hidden="true">▮</span></h1><p class="hint"><span class="hk">${T('Mueve con la cruceta y pulsa A, o haz clic.')}</span><span class="ht">${T('Toca un juego para jugar.')}</span></p><button class="cart top25" data-id="records"><b>${T('★ Récords online')}</b><small>${T('El top 25 de cada juego, compartido por todos los jugadores.')}</small></button>${LEVELS.map((l,li)=>{const gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;return `<h2><button class="lvl" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${T('{0} juegos',gs.length)}</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
   for(const b of screen.querySelectorAll('.cart[data-id]'))b.addEventListener('click',()=>{sfx('select');if(b.dataset.id!=='records')lastGame=b.dataset.id;go(b.dataset.id)});
   for(const b of screen.querySelectorAll('.lvl'))b.addEventListener('click',()=>toggleLevel(Number(b.dataset.lvl)));
   const back=lastGame&&screen.querySelector(`.carts:not([hidden]) .cart[data-id="${lastGame}"]`);
@@ -276,7 +278,7 @@ function menuKey(k){
   list[i].focus({preventScroll:true});list[i].scrollIntoView({block:'nearest'});sfx('move');
 }
 function openGame(g){
-  screen.innerHTML=`<div class="gbar"><button class="back">◀ Menú</button><h1>${g.name}</h1><button class="back pz" hidden>❚❚ Pausa</button><div class="stats" aria-live="polite"></div></div><div class="stage"></div>`;
+  screen.innerHTML=`<div class="gbar"><button class="back">${T('◀ Menú')}</button><h1>${g.name}</h1><button class="back pz" hidden>${T('❚❚ Pausa')}</button><div class="stats" aria-live="polite"></div></div><div class="stage"></div>`;
   const stage=screen.querySelector('.stage'),statsEl=screen.querySelector('.stats');
   let pending=null;
   screen.querySelector('.back').addEventListener('click',()=>go('inicio'));
@@ -303,12 +305,12 @@ function openGame(g){
     // Botón "Compartir": en el móvil abre el menú de compartir del sistema (WhatsApp, etc.);
     // si no lo hay, copia el enlace y, si tampoco se puede, abre WhatsApp Web con el mensaje.
     shareButton(){
-      const b=document.createElement('button');b.type='button';b.className='shr';b.textContent='↗ Compartir este juego';
+      const b=document.createElement('button');b.type='button';b.className='shr';b.textContent=T('↗ Compartir este juego');
       b.addEventListener('click',async()=>{
-        const url=location.origin+location.pathname+'#'+g.id,text=`¡Juega a ${g.name} en Retrocade!`;
+        const url=location.origin+location.pathname+'#'+g.id,text=T('¡Juega a {0} en Retrocade!',g.name);
         sfx('select');
-        if(navigator.share){try{await navigator.share({title:`${g.name} · Retrocade`,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-        try{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent='¡Enlace copiado!';setTimeout(()=>{b.textContent='↗ Compartir este juego'},2200)}
+        if(navigator.share){try{await navigator.share({title:T('{0} · Retrocade',g.name),text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+        try{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent=T('¡Enlace copiado!');setTimeout(()=>{b.textContent=T('↗ Compartir este juego')},2200)}
         catch(e){open('https://wa.me/?text='+encodeURIComponent(`${text} ${url}`),'_blank','noopener')}
       });
       return b;
@@ -335,7 +337,7 @@ function openGame(g){
     canvas(w,h,maxW=560){
       const pit=document.createElement('div');pit.className='pit';
       pit.style.aspectRatio=`${w}/${h}`;pit.style.width=`min(100%, ${maxW}px, calc(var(--fit-h, 64vh) * ${(w/h).toFixed(4)}))`; // --fit-h: alto disponible (en el móvil, el de la zona de juego)
-      const cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',`Pantalla de ${g.name}`);
+      const cv=document.createElement('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label',T('Pantalla de {0}',g.name));
       pit.append(cv);stage.prepend(pit);
       const cx=cv.getContext('2d');
       const c={cv,cx,pit,w,h,draw:null,local(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*w,y:(e.clientY-r.top)/r.height*h}}};
@@ -350,11 +352,11 @@ function openGame(g){
       const pz=api.pauseBtn;
       const f={
         get state(){return state},get mode(){return mode},
-        intro(){state='ready';loop.stop();pz.hidden=true;o.reset(mode);if(o.render)o.render();api.overlay(o.title,o.lines,(o.modes||[['Empezar',mode]]).map(([t,m])=>[t,()=>{mode=m;f.start()}]))},
+        intro(){state='ready';loop.stop();pz.hidden=true;o.reset(mode);if(o.render)o.render();api.overlay(o.title,o.lines,(o.modes||[[T('Empezar'),mode]]).map(([t,m])=>[t,()=>{mode=m;f.start()}]))},
         start(){o.reset(mode);state='play';pz.hidden=false;api.hideOverlay();loop.start()},
-        pause(){if(state!=='play')return;state='pause';loop.stop();api.sfx('pause');api.overlay('Pausa',['Pulsa A o Espacio para seguir.'],[['Seguir',f.resume],['Reiniciar',f.start],['Menú',api.back]])},
+        pause(){if(state!=='play')return;state='pause';loop.stop();api.sfx('pause');api.overlay(T('Pausa'),[T('Pulsa A o Espacio para seguir.')],[[T('Seguir'),f.resume],[T('Reiniciar'),f.start],[T('Menú'),api.back]])},
         resume(){if(state!=='pause')return;api.hideOverlay();state='play';loop.start()},
-        over(title,lines){api.played();state='over';loop.stop();pz.hidden=true;if(o.render)o.render();api.overlay(title,lines,[['Otra vez',f.start]].concat(o.modes?[['Cambiar modo',f.intro]]:[],[['Menú',api.back]]))},
+        over(title,lines){api.played();state='over';loop.stop();pz.hidden=true;if(o.render)o.render();api.overlay(title,lines,[[T('Otra vez'),f.start]].concat(o.modes?[[T('Cambiar modo'),f.intro]]:[],[[T('Menú'),api.back]]))},
         // Devuelve true si la tecla la ha gestionado el flujo (pausa o carteles).
         key(k){if(state==='play'){if(k==='p'||k==='start'){f.pause();return true}return false}api.navOverlay(k);return true}
       };

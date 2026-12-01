@@ -5,7 +5,7 @@
 {
 RC.make['artilleria']=function(api){
   const C=RC.C,text=RC.text,clamp=RC.clamp;
-  const W=320,H=200,G=60,BLAST=13,SKINS=[{name:'J1',col:C.ph},{name:'J2',col:C.amb}];
+  const W=320,H=200,G=60,BLAST=13,SKINS=[{name:T('J1'),col:C.ph},{name:T('J2'),col:C.amb}];
   const cv=api.canvas(W,H,620),cx=cv.cx;
   let ground,tanks,turn,shell,trail,wind,phase,phaseT,players=1,lastMode=0,wins=[0,0],streak=0,booms,result,starter=0;
   function makeGround(){
@@ -18,8 +18,8 @@ RC.make['artilleria']=function(api){
   function flatten(x){const x0=Math.round(x);const y=Math.min(...Array.from({length:13},(_,i)=>ground[clamp(x0-6+i,0,W-1)]));for(let i=-6;i<=6;i++)ground[clamp(x0+i,0,W-1)]=y}
   function newWind(){wind=Math.round((Math.random()*2-1)*Math.min(30,8+streak*2))}
   function stats(){
-    if(players===1)api.setStats([['Racha',streak],['Récord',api.best()]]);
-    else api.setStats([['J1',wins[0]],['J2',wins[1]]]);
+    if(players===1)api.setStats([[T('Racha'),streak],[T('Récord'),api.best()]]);
+    else api.setStats([[T('J1'),wins[0]],[T('J2'),wins[1]]]);
   }
   function reset(mode){
     if(mode!==lastMode){lastMode=mode;players=mode;wins=[0,0];streak=0;starter=0}
@@ -71,13 +71,13 @@ RC.make['artilleria']=function(api){
   function endRound(){
     const r=result,n=SKINS.map(s=>s.name);
     if(players===1){
-      if(r===0){streak++;api.submit(streak);api.sfx('win');stats();return flow.over('¡Blanco!',[`Racha: ${streak}`,'La máquina afina la puntería en cada ronda.'])}
+      if(r===0){streak++;api.submit(streak);api.sfx('win');stats();return flow.over(T('¡Blanco!'),[T('Racha: {0}',streak),T('La máquina afina la puntería en cada ronda.')])}
       const lost=streak;streak=0;stats();api.sfx('lose');if(lost)api.online(lost);
-      return flow.over(r===-1?'¡Los dos por los aires!':'Te han dado',[lost?`Tu racha: ${lost}`:'La máquina gana esta ronda.',`Récord: ${api.best()}`]);
+      return flow.over(r===-1?T('¡Los dos por los aires!'):T('Te han dado'),[lost?T('Tu racha: {0}',lost):T('La máquina gana esta ronda.'),T('Récord: {0}',api.best())]);
     }
-    if(r===-1){api.sfx('draw');return flow.over('¡Empate!',['La explosión alcanza a los dos cañones.',`Rondas: J1 ${wins[0]} – ${wins[1]} J2`])}
+    if(r===-1){api.sfx('draw');return flow.over(T('¡Empate!'),[T('La explosión alcanza a los dos cañones.'),T('Rondas: J1 {0} – {1} J2',wins[0],wins[1])])}
     wins[r]++;stats();api.sfx('win');
-    flow.over(`¡Gana ${n[r]}!`,[`Blanco sobre ${n[1-r]}.`,`Rondas: J1 ${wins[0]} – ${wins[1]} J2`]);
+    flow.over(T('¡Gana {0}!',n[r]),[T('Blanco sobre {0}.',n[1-r]),T('Rondas: J1 {0} – {1} J2',wins[0],wins[1])]);
   }
   function step(dt){
     const s=dt/1000;
@@ -129,24 +129,24 @@ RC.make['artilleria']=function(api){
     for(const b of booms){const r=BLAST*Math.min(1,b.t*5);cx.fillStyle=b.t<.15?C.white:b.t<.3?C.amb:C.org;cx.globalAlpha=1-b.t/.6;cx.beginPath();cx.arc(b.x,b.y,r,0,Math.PI*2);cx.fill();cx.globalAlpha=1}
     // viento
     const wl=Math.abs(wind)*1.4;
-    text(cx,'VIENTO',W/2,9,6,C.ph2);
+    text(cx,T('VIENTO'),W/2,9,6,C.ph2);
     if(wind){cx.strokeStyle=C.blu;cx.lineWidth=1.5;const d=Math.sign(wind);cx.beginPath();cx.moveTo(W/2-d*wl/2,19);cx.lineTo(W/2+d*wl/2,19);cx.lineTo(W/2+d*wl/2-d*4,16);cx.moveTo(W/2+d*wl/2,19);cx.lineTo(W/2+d*wl/2-d*4,22);cx.stroke()}
     else text(cx,'0',W/2,19,6,C.blu);
     // datos del que apunta
     const t=tanks[turn],col=SKINS[turn].col,left=turn===0;
-    const lab=players===1?(turn===0?'TÚ':'CPU'):SKINS[turn].name;
+    const lab=players===1?(turn===0?T('TÚ'):'CPU'):SKINS[turn].name;
     const ang=Math.round(left?t.ang:180-t.ang);
     if(flow.state==='play'||flow.state==='pause'){
       text(cx,lab,left?6:W-6,9,7,col,left?'left':'right');
-      text(cx,`ÁNGULO ${ang}°`,left?6:W-6,20,6,col,left?'left':'right');
-      text(cx,`POTENCIA ${Math.round(t.pow)}`,left?6:W-6,30,6,col,left?'left':'right');
-      if(phase==='cpu')text(cx,'LA MÁQUINA APUNTA…',W/2,34,6,C.ph2);
+      text(cx,T('ÁNGULO {0}°',ang),left?6:W-6,20,6,col,left?'left':'right');
+      text(cx,T('POTENCIA {0}',Math.round(t.pow)),left?6:W-6,30,6,col,left?'left':'right');
+      if(phase==='cpu')text(cx,T('LA MÁQUINA APUNTA…'),W/2,34,6,C.ph2);
     }
   }
   cv.draw=render;
-  const flow=api.flow({title:'Artillería',
-    lines:['Por turnos, ajusta el ángulo y la potencia de tu cañón y acierta al rival. Ojo con el viento.','↑/↓ ángulo · ←/→ potencia · A disparar. A dobles, cada uno en su turno con la cruceta, WASD o las flechas.'],
-    modes:[['1 jugador',1],['2 jugadores',2]],reset,step,render});
+  const flow=api.flow({title:T('Artillería'),
+    lines:[T('Por turnos, ajusta el ángulo y la potencia de tu cañón y acierta al rival. Ojo con el viento.'),T('↑/↓ ángulo · ←/→ potencia · A disparar. A dobles, cada uno en su turno con la cruceta, WASD o las flechas.')],
+    modes:[[T('1 jugador'),1],[T('2 jugadores'),2]],reset,step,render});
   flow.intro();
   return{onKey(k){if(flow.key(k))return;if(k==='a'&&!tanks[turn].cpu)fire()}};
 };

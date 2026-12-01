@@ -15,7 +15,7 @@ RC.make['rompemuros']=function(api){
   ];
   const cv=api.canvas(W,H,600),cx=cv.cx;
   let pad,ball,bricks,lives,score,level,stuck,ptrX=null,speed;
-  function stats(){api.setStats([['Puntos',score],['Vidas',lives],['Nivel',level],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Vidas'),lives],[T('Nivel'),level],[T('Récord'),api.best()]])}
   function build(){
     bricks=[];const pat=PATTERNS[(level-1)%PATTERNS.length];
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(pat(r,c))bricks.push({x:X0+c*(BW+GAP),y:TOP+r*(BH+GAP),w:BW,h:BH,hp:level>=3&&r===0?2:1,col:ROWC[r],pts:(ROWS-r)*10});
@@ -28,7 +28,7 @@ RC.make['rompemuros']=function(api){
     lives--;stats();api.sfx('die');
     if(lives>0){pad.w=46;return newBall()}
     const r=api.submit(score);api.online(score);
-    flow.over('Fin de partida',[`Puntos: ${score} · Nivel ${level}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`]);
+    flow.over(T('Fin de partida'),[T('Puntos: {0} · Nivel {1}',score,level),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)]);
   }
   function step(dt){
     const s=dt/1000;
@@ -75,11 +75,11 @@ RC.make['rompemuros']=function(api){
     cx.fillStyle=C.white;cx.fillRect(pad.x-pad.w/2+3,PY,pad.w-6,1);
     cx.fillStyle=C.white;cx.fillRect(ball.x-R,ball.y-R,R*2,R*2);
     for(let i=0;i<lives-1;i++){cx.fillStyle=C.ph2;cx.fillRect(6+i*16,8,12,3)}
-    text(cx,'NIVEL '+level,W-6,10,7,C.ph2,'right');
-    if(stuck&&flow.state==='play')text(cx,'PULSA A PARA LANZAR',W/2,H/2+30,7,C.amb);
+    text(cx,T('NIVEL ')+level,W-6,10,7,C.ph2,'right');
+    if(stuck&&flow.state==='play')text(cx,T('PULSA A PARA LANZAR'),W/2,H/2+30,7,C.amb);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Rompemuros',lines:['Rompe todos los ladrillos sin dejar caer la pelota.','Mueve la pala con ←/→, el ratón o el dedo. A o un toque lanza la pelota.'],reset,step,render});
+  const flow=api.flow({title:T('Rompemuros'),lines:[T('Rompe todos los ladrillos sin dejar caer la pelota.'),T('Mueve la pala con ←/→, el ratón o el dedo. A o un toque lanza la pelota.')],reset,step,render});
   cv.pit.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)ptrX=cv.local(e).x});
   cv.pit.addEventListener('pointerdown',e=>{ptrX=cv.local(e).x;if(flow.state==='play')launch()});
   cv.pit.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ptrX=null});

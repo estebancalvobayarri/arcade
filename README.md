@@ -43,6 +43,20 @@ La pantalla de explicación de cada juego (y, en Tres en raya, Minas, Cuatro en 
 - **A dobles:** J1 usa WASD (o la cruceta en pantalla) y J2 las flechas.
 - **Móvil:** en la pantalla de inicio no hay cruceta ni botones (se toca el juego directamente). Al jugar, cruceta y botones en pantalla, o deslizar sobre el tablero. La cruceta sigue al dedo (se puede deslizar el pulgar entre direcciones sin levantarlo) y repite al mantenerla. Mientras se juega no hay zoom ni desplazamiento de la página, el juego ocupa toda la pantalla (también en horizontal), la pantalla no se apaga y, en Android, el móvil vibra al morir o perder.
 
+## Idiomas
+
+La web está en **español, inglés y rumano**. El idioma se elige con el selector de la cabecera (en el móvil, en la pantalla de inicio) y se recuerda en el dispositivo; al cambiarlo, la página se recarga en el nuevo idioma. La primera visita usa el idioma del navegador (catalán, gallego y euskera van a español; cualquier otro que no esté, a inglés).
+
+Todo está en `js/idiomas.js`:
+
+- En el código, los textos se escriben en español dentro de `T('...')`. Los valores van con `{0}`, `{1}`…: `T('Puntos: {0} · nivel {1}', score, level)`.
+- `TX` es la tabla de traducciones: cada texto en español con su versión en inglés y en rumano. Si un texto no está en la tabla, sale en español y la consola avisa con `[idiomas] falta traducir`.
+- En rumano, `{0:de}` añade «de» cuando el número lo pide (`20 de puncte`, pero `19 puncte`).
+- Los textos fijos de `index.html` llevan `data-t` (contenido), `data-t-aria` (`aria-label`) o `data-t-alt` (`alt`).
+- Para añadir un idioma: una entrada en `LANGS` y una columna más en cada fila de `TX`.
+
+Los nombres de los récords online y los identificadores de los juegos (`#rocas`…) no cambian con el idioma. La imagen del crédito del pie («Diseño y web») es un dibujo en píxeles y sigue en español.
+
 ## Instalar como app
 
 Retrocade es una web instalable (PWA): se puede añadir a la pantalla de inicio y funciona sin conexión, salvo los récords online.
@@ -53,7 +67,7 @@ Retrocade es una web instalable (PWA): se puede añadir a la pantalla de inicio 
 
 Archivos: `manifest.webmanifest`, `sw.js` (service worker) e `iconos/`.
 
-**Al publicar cambios** hay que subir el número de versión en dos sitios para que móviles y navegadores descarguen lo nuevo: `VERSION` en `sw.js` y el `?v=` de los `<script>` en `index.html` (los dos con el mismo número).
+**Al publicar cambios** hay que subir el número de versión en dos sitios para que móviles y navegadores descarguen lo nuevo: `VERSION` en `sw.js` y el `?v=` de los `<script>` en `index.html` (los dos con el mismo número). Si añades un archivo `.js`, inclúyelo también en `PRECACHE` de `sw.js`.
 
 ## Récords online
 
@@ -95,6 +109,7 @@ index.html            carcasa, estilos y carga de scripts
 manifest.webmanifest  datos de la app instalable
 sw.js                 service worker (funcionamiento sin conexión)
 iconos/               iconos de la app
+js/idiomas.js         idiomas y traducciones (T)
 js/nucleo.js          núcleo común: catálogo, rutas, entrada, sonido, bucle y api
 js/juegos/<id>.js     un archivo por juego
 ```
@@ -115,7 +130,7 @@ La `api` que recibe cada juego incluye:
 - `down(tecla, jugador)`: si una tecla está pulsada (J1 = WASD o cruceta, J2 = flechas).
 - `setStats`, `overlay`, `navOverlay`, `sfx`, `store`, `best` / `submit` (récords) y `back`.
 
-Para añadir un juego: crea `js/juegos/<id>.js`, añade su `<script>` en `index.html` y su entrada en `GAMES` dentro de `js/nucleo.js`.
+Para añadir un juego: crea `js/juegos/<id>.js`, añade su `<script>` en `index.html`, su entrada en `GAMES` dentro de `js/nucleo.js` y sus textos en `js/idiomas.js`.
 
 Rutas por hash: `#inicio`, `#tres-en-raya`, `#serpiente`, `#bloques`…
 

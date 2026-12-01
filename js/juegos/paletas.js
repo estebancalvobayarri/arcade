@@ -8,7 +8,7 @@ RC.make['paletas']=function(api){
   const cv=api.canvas(W,H,640),cx=cv.cx;
   let L,R,ball,sc,serveT,mode=1,aiErr=0,flash=0,streak=0;
   const touch=new Map(); // pointerId -> {side, y}
-  function stats(){api.setStats([[mode===1?'Tú':'J1',sc[0]],[mode===1?'CPU':'J2',sc[1]],['Gana quien llegue a',WIN]])}
+  function stats(){api.setStats([[mode===1?T('Tú'):T('J1'),sc[0]],[mode===1?'CPU':T('J2'),sc[1]],[T('Gana quien llegue a'),WIN]])}
   function serve(dir){ball={x:W/2,y:H/2,vx:0,vy:0,dir};serveT=.9}
   function reset(m){if(m!==mode)streak=0;mode=m;L={y:H/2};R={y:H/2};sc=[0,0];serve(Math.random()<.5?1:-1);stats()}
   function hit(p,dir){
@@ -21,11 +21,11 @@ RC.make['paletas']=function(api){
     api.sfx(mode===1&&who===1?'lose':'point');
     if(sc[who]>=WIN){
       let title;
-      const lines=[`Resultado: ${sc[0]} – ${sc[1]}`];
+      const lines=[T('Resultado: {0} – {1}',sc[0],sc[1])];
       if(mode===1){
-        if(who===0){streak++;api.submit(streak);title='¡Has ganado!';lines.push(`Racha: ${streak} ${streak===1?'victoria':'victorias seguidas'}.`)}
-        else{title='Gana la máquina';if(streak)lines.push(`Tu racha ha sido de ${streak}.`);api.online(streak);streak=0}
-      }else title=`¡Gana ${who===0?'J1':'J2'}!`;
+        if(who===0){streak++;api.submit(streak);title=T('¡Has ganado!');lines.push(T('Racha: {0} {1}.',streak,streak===1?T('victoria'):T('victorias seguidas')))}
+        else{title=T('Gana la máquina');if(streak)lines.push(T('Tu racha ha sido de {0}.',streak));api.online(streak);streak=0}
+      }else title=T('¡Gana {0}!',who===0?T('J1'):T('J2'));
       return flow.over(title,lines);
     }
     serve(who===0?1:-1);
@@ -70,7 +70,7 @@ RC.make['paletas']=function(api){
     if(serveT<=0||Math.floor(serveT*6)%2){cx.fillStyle=C.white;cx.fillRect(ball.x-3,ball.y-3,6,6)}
   }
   cv.draw=render;
-  const flow=api.flow({title:'Paletas',lines:['Devuelve la pelota. Gana quien llegue antes a 7.','J1: W/S, la cruceta o arrastrando en la mitad izquierda. J2: flechas o la mitad derecha.'],modes:[['1 jugador',1],['2 jugadores',2]],reset,step,render});
+  const flow=api.flow({title:T('Paletas'),lines:[T('Devuelve la pelota. Gana quien llegue antes a 7.'),T('J1: W/S, la cruceta o arrastrando en la mitad izquierda. J2: flechas o la mitad derecha.')],modes:[[T('1 jugador'),1],[T('2 jugadores'),2]],reset,step,render});
   const side=e=>(mode===2&&cv.local(e).x>W/2)?1:0;
   cv.pit.addEventListener('pointerdown',e=>{touch.set(e.pointerId,{side:side(e),y:cv.local(e).y});cv.pit.setPointerCapture(e.pointerId)});
   cv.pit.addEventListener('pointermove',e=>{const t=touch.get(e.pointerId);if(t)t.y=cv.local(e).y});

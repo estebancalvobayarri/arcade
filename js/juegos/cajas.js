@@ -33,7 +33,7 @@ RC.make['cajas']=function(api){
     cs=Math.floor(Math.min((W-20)/cols,(H-36)/rows,30));ox=Math.floor((W-cols*cs)/2);oy=Math.floor((H-14-rows*cs)/2)+14;
     stats();
   }
-  function stats(){api.setStats([['Nivel',`${lv+1}/${LEVELS.length}`],['Pasos',moves],['Empujes',pushes],['Resueltos',api.best()]])}
+  function stats(){api.setStats([[T('Nivel'),`${lv+1}/${LEVELS.length}`],[T('Pasos'),moves],[T('Empujes'),pushes],[T('Resueltos'),api.best()]])}
   function reset(){lv=Math.min(LEVELS.length-1,Number(api.store.get('cajas:nivel',0))||0);load()}
   function move(dx,dy){
     if(flow.state!=='play'||doneT>0)return;
@@ -67,7 +67,7 @@ RC.make['cajas']=function(api){
       doneT-=dt/1000;
       if(doneT<=0){
         if(lv+1<LEVELS.length){lv++;load()}
-        else{doneT=0;flow.over('¡Todos los niveles resueltos!',[`Has completado los ${LEVELS.length} niveles.`,'La próxima partida vuelve a empezar desde el nivel 1.'])}
+        else{doneT=0;flow.over(T('¡Todos los niveles resueltos!'),[T('Has completado los {0} niveles.',LEVELS.length),T('La próxima partida vuelve a empezar desde el nivel 1.')])}
       }
     }
   }
@@ -95,11 +95,11 @@ RC.make['cajas']=function(api){
     cx.save();cx.translate(X+cs/2,Y);cx.scale(face,1);cx.translate(-cs/2,0);
     RC.sprite(cx,['...###....','..#####...','..#.#.#...','..#####...','...###....','.#######..','#.#####.#.','..#####...','..#...#...','.##...##..'],0,0,s,C.ph);
     cx.restore();
-    text(cx,`NIVEL ${lv+1}`,W/2,9,7,C.amb);
-    if(doneT>0)text(cx,lv+1<LEVELS.length?'¡RESUELTO!':'¡ENHORABUENA!',W/2,H/2,12,C.white);
+    text(cx,T('NIVEL {0}',lv+1),W/2,9,7,C.amb);
+    if(doneT>0)text(cx,lv+1<LEVELS.length?T('¡RESUELTO!'):T('¡ENHORABUENA!'),W/2,H/2,12,C.white);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Cajas',lines:['Empuja todas las cajas hasta las casillas marcadas. Solo puedes empujar, nunca tirar, y de una en una.','Cruceta, WASD o flechas: moverte · A: deshacer el último paso. Para repetir el nivel, pulsa Pausa y luego Reiniciar. En el móvil, desliza para moverte.'],reset,step,render});
+  const flow=api.flow({title:T('Cajas'),lines:[T('Empuja todas las cajas hasta las casillas marcadas. Solo puedes empujar, nunca tirar, y de una en una.'),T('Cruceta, WASD o flechas: moverte · A: deshacer el último paso. Para repetir el nivel, pulsa Pausa y luego Reiniciar. En el móvil, desliza para moverte.')],reset,step,render});
   let t0=null;
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();t0={x:e.clientX,y:e.clientY}});
   cv.pit.addEventListener('pointerup',e=>{

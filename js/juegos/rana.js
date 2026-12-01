@@ -29,7 +29,7 @@ RC.make['rana']=function(api){
     });
   }
   function newFrog(){frog={x:7*CS,row:12,face:'up'};timeLeft=TIME;bestRow=12;deadT=0;hopT=0}
-  function stats(){api.setStats([['Puntos',score],['Vidas',lives],['Nivel',level],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Vidas'),lives],[T('Nivel'),level],[T('Récord'),api.best()]])}
   function reset(){score=0;lives=3;level=1;homes=[0,0,0,0,0];clock=0;buildLanes();newFrog();stats()}
   const laneAt=row=>lanes.find(l=>l.row===row);
   // tortugas que se sumergen: un rato a la vista y un rato bajo el agua
@@ -56,7 +56,7 @@ RC.make['rana']=function(api){
     if(nr<bestRow){bestRow=nr;score+=10;stats()}
     if(nr===0){
       const col=Math.round(frog.x/CS),h=HOMES.indexOf(col);
-      if(h<0||homes[h])return die('¡A la orilla no!');
+      if(h<0||homes[h])return die(T('¡A la orilla no!'));
       homes[h]=1;score+=50+Math.floor(timeLeft)*10;api.sfx('point');
       if(homes.every(Boolean)){score+=1000;level++;homes=[0,0,0,0,0];buildLanes();api.sfx('win')}
       stats();newFrog();
@@ -73,21 +73,21 @@ RC.make['rana']=function(api){
       deadT-=s;
       if(deadT<=0){
         if(lives>0)newFrog();
-        else{const r=api.submit(score);api.online(score);flow.over('Fin de partida',[`Puntos: ${score} · nivel ${level}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])}
+        else{const r=api.submit(score);api.online(score);flow.over(T('Fin de partida'),[T('Puntos: {0} · nivel {1}',score,level),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)])}
       }
       return;
     }
-    timeLeft-=s;if(timeLeft<=0)return die('¡Se acabó el tiempo!');
+    timeLeft-=s;if(timeLeft<=0)return die(T('¡Se acabó el tiempo!'));
     const L=laneAt(frog.row);
     if(!L)return;
     if(L.kind==='car'){
       const fx0=frog.x+3,fx1=frog.x+CS-3;
-      if(L.items.some(it=>fx1>it.x*CS+1&&fx0<(it.x+L.len)*CS-1))die('¡Atropellada!');
+      if(L.items.some(it=>fx1>it.x*CS+1&&fx0<(it.x+L.len)*CS-1))die(T('¡Atropellada!'));
     }else{
       const it=under(L);
-      if(!it||sunk(L,it))return die('¡Al agua!');
+      if(!it||sunk(L,it))return die(T('¡Al agua!'));
       frog.x+=L.dir*L.v*CS*s;
-      if(frog.x<-CS/2||frog.x>W-CS/2)die('¡Arrastrada por el río!');
+      if(frog.x<-CS/2||frog.x>W-CS/2)die(T('¡Arrastrada por el río!'));
     }
   }
   function drawFrog(x,y,face,col){
@@ -142,7 +142,7 @@ RC.make['rana']=function(api){
     if(deadT>0&&frog.why)text(cx,frog.why,W/2,6.5*CS,7,C.amb);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Rana',lines:['Cruza la carretera y el río hasta las cinco casillas de arriba. En el agua, salta sobre troncos y tortugas: las que parpadean se van a sumergir.','Cruceta, WASD o flechas: saltar. En el móvil, toca o desliza.'],reset,step,render});
+  const flow=api.flow({title:T('Rana'),lines:[T('Cruza la carretera y el río hasta las cinco casillas de arriba. En el agua, salta sobre troncos y tortugas: las que parpadean se van a sumergir.'),T('Cruceta, WASD o flechas: saltar. En el móvil, toca o desliza.')],reset,step,render});
   let t0=null;
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();t0={x:e.clientX,y:e.clientY}});
   cv.pit.addEventListener('pointerup',e=>{

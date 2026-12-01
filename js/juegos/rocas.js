@@ -22,7 +22,7 @@ RC.make['rocas']=function(api){
     }
   }
   function newShip(){ship={x:W/2,y:H/2,a:-Math.PI/2,vx:0,vy:0};inv=2}
-  function stats(){api.setStats([['Puntos',score],['Vidas',lives],['Oleada',wave],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Vidas'),lives],[T('Oleada'),wave],[T('Récord'),api.best()]])}
   function reset(){score=0;lives=3;wave=1;bullets=[];parts=[];cool=0;deadT=0;waveT=0;extra=10000;newShip();spawnWave();stats()}
   function burst(x,y,n,col){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=20+Math.random()*60;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.4+Math.random()*.5,col})}}
   function fire(){
@@ -41,7 +41,7 @@ RC.make['rocas']=function(api){
   }
   function crash(){
     lives--;stats();burst(ship.x,ship.y,24,C.ph);api.sfx('die');deadT=1.6;
-    if(lives<=0){const r=api.submit(score);api.online(score);setTimeout(()=>{if(flow.state==='play')flow.over('Nave destruida',[`Puntos: ${score} · oleada ${wave}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`])},900)}
+    if(lives<=0){const r=api.submit(score);api.online(score);setTimeout(()=>{if(flow.state==='play')flow.over(T('Nave destruida'),[T('Puntos: {0} · oleada {1}',score,wave),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)])},900)}
   }
   function step(dt){
     const s=dt/1000;
@@ -96,10 +96,10 @@ RC.make['rocas']=function(api){
     for(const p of parts){cx.fillStyle=p.col;cx.globalAlpha=Math.min(1,p.t*2);cx.fillRect(p.x,p.y,1.5,1.5)}
     cx.globalAlpha=1;
     cx.strokeStyle=C.ph2;for(let i=0;i<lives-(deadT>0||lives<=0?0:1);i++)shipPath(10+i*12,12,-Math.PI/2,.7);
-    if(!rocks.length&&flow.state==='play')text(cx,'OLEADA '+(wave+1),W/2,H/2-30,8,C.amb);
+    if(!rocks.length&&flow.state==='play')text(cx,T('OLEADA ')+(wave+1),W/2,H/2-30,8,C.amb);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Rocas espaciales',lines:['Destruye las rocas: las grandes se parten en trozos más pequeños.','←/→ girar · ↑ propulsar · A disparar · ↓ hiperespacio. En el móvil, usa la cruceta y A; tocar la pantalla también dispara.'],reset,step,render});
+  const flow=api.flow({title:T('Rocas espaciales'),lines:[T('Destruye las rocas: las grandes se parten en trozos más pequeños.'),T('←/→ girar · ↑ propulsar · A disparar · ↓ hiperespacio. En el móvil, usa la cruceta y A; tocar la pantalla también dispara.')],reset,step,render});
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();fire()});
   flow.intro();
   return{onKey(k){if(flow.key(k))return;if(k==='a')fire();if(k==='down')hyperspace()}};

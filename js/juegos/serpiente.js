@@ -4,8 +4,8 @@ const makeLoop=RC.makeLoop;
 /* ================= JUEGO 2: SERPIENTE ================= */
 RC.make['serpiente']=function(api){
   const N=20,DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-  const SKINS=[{name:'J1',head:'#8ef5a0',body:'#4fbf6a',core:'#3a9452'},{name:'J2',head:'#ffe09a',body:'#e0a53a',core:'#a8761c'}];
-  api.stage.innerHTML='<div class="pit"><canvas role="img" aria-label="Tablero de la serpiente"></canvas></div>';
+  const SKINS=[{name:T('J1'),head:'#8ef5a0',body:'#4fbf6a',core:'#3a9452'},{name:T('J2'),head:'#ffe09a',body:'#e0a53a',core:'#a8761c'}];
+  api.stage.innerHTML=`<div class="pit"><canvas role="img" aria-label="${T('Tablero de la serpiente')}"></canvas></div>`;
   const pit=api.stage.querySelector('.pit'),cv=pit.querySelector('canvas'),cx=cv.getContext('2d');
   let snakes=[],food=null,step,acc,lvl,state='ready',players=1,wins=[0,0],dead=null;
   const rec=()=>Number(api.store.get('rec:serpiente',0))||0;
@@ -20,8 +20,8 @@ RC.make['serpiente']=function(api){
     food=free[Math.floor(Math.random()*free.length)]||null;
   }
   function stats(){
-    if(players===1)api.setStats([['Puntos',snakes[0].score],['Récord',rec()],['Nivel',lvl]]);
-    else api.setStats([['J1',snakes[0].score],['J2',snakes[1].score],['Rondas',`${wins[0]}–${wins[1]}`]]);
+    if(players===1)api.setStats([[T('Puntos'),snakes[0].score],[T('Récord'),rec()],[T('Nivel'),lvl]]);
+    else api.setStats([[T('J1'),snakes[0].score],[T('J2'),snakes[1].score],[T('Rondas'),`${wins[0]}–${wins[1]}`]]);
   }
   function steer(s,k){
     const d=DIRS[k],last=s.queue.length?s.queue[s.queue.length-1]:s.dir;
@@ -43,26 +43,26 @@ RC.make['serpiente']=function(api){
     for(const s of snakes){s.body.unshift(s.next);if(s.eat){s.score++;ate=true}else s.body.pop()}
     if(ate){api.sfx('eat');step=Math.max(65,step-4);lvl=1+Math.floor(Math.max(...snakes.map(s=>s.score))/5);place();stats()}
   }
-  const overBtns=()=>[['Otra vez',start],['Cambiar modo',intro],['Menú',api.back]];
+  const overBtns=()=>[[T('Otra vez'),start],[T('Cambiar modo'),intro],[T('Menú'),api.back]];
   function finish(d){
     state='over';dead=d;api.played();loop.stop();api.sfx('die');draw();
     if(players===1){
       const s=snakes[0].score,r=rec(),nr=s>r;if(nr)api.store.set('rec:serpiente',s);api.online(s);
-      stats();api.overlay('Fin de partida',[`Puntos: ${s}`,nr?'¡Nuevo récord!':`Récord: ${r}`],overBtns());return;
+      stats();api.overlay(T('Fin de partida'),[T('Puntos: {0}',s),nr?T('¡Nuevo récord!'):T('Récord: {0}',r)],overBtns());return;
     }
     let title,line;
-    if(d[0]&&d[1]){title='¡Empate!';line='Las dos serpientes se han estrellado a la vez.'}
-    else{const w=d[0]?1:0;wins[w]++;title=`¡Gana ${SKINS[w].name}!`;line=`${SKINS[1-w].name} se ha estrellado.`}
+    if(d[0]&&d[1]){title=T('¡Empate!');line=T('Las dos serpientes se han estrellado a la vez.')}
+    else{const w=d[0]?1:0;wins[w]++;title=T('¡Gana {0}!',SKINS[w].name);line=T('{0} se ha estrellado.',SKINS[1-w].name)}
     stats();
-    api.overlay(title,[line,`Fruta: J1 ${snakes[0].score} · J2 ${snakes[1].score}`,`Rondas: J1 ${wins[0]} – ${wins[1]} J2`],overBtns());
+    api.overlay(title,[line,T('Fruta: J1 {0} · J2 {1}',snakes[0].score,snakes[1].score),T('Rondas: J1 {0} – {1} J2',wins[0],wins[1])],overBtns());
   }
   function start(){reset();state='play';api.hideOverlay();loop.start()}
   function choose(n){if(n!==players){players=n;wins=[0,0]}start()}
   function intro(){
     state='ready';reset();draw();
-    api.overlay('Serpiente',['Come fruta para crecer. No choques con los muros ni con ninguna serpiente.','A dobles: J1 (verde) con WASD o la cruceta, J2 (ámbar) con las flechas. Gana quien sobreviva.'],[['1 jugador',()=>choose(1)],['2 jugadores',()=>choose(2)]]);
+    api.overlay(T('Serpiente'),[T('Come fruta para crecer. No choques con los muros ni con ninguna serpiente.'),T('A dobles: J1 (verde) con WASD o la cruceta, J2 (ámbar) con las flechas. Gana quien sobreviva.')],[[T('1 jugador'),()=>choose(1)],[T('2 jugadores'),()=>choose(2)]]);
   }
-  function pause(){state='pause';loop.stop();api.sfx('pause');api.overlay('Pausa',['Pulsa A o Espacio para seguir.'],[['Seguir',resume],['Menú',api.back]])}
+  function pause(){state='pause';loop.stop();api.sfx('pause');api.overlay(T('Pausa'),[T('Pulsa A o Espacio para seguir.')],[[T('Seguir'),resume],[T('Menú'),api.back]])}
   function resume(){api.hideOverlay();state='play';acc=0;loop.start()}
   function draw(){
     const W=cv.width,c=W/N;if(!W)return;

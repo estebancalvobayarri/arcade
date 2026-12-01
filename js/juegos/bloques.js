@@ -26,7 +26,7 @@ RC.make['bloques']=function(api){
     if(collide(piece.m,piece.x,piece.y))gameOver();
   }
   const interval=()=>Math.max(60,800*Math.pow(.84,level-1));
-  function stats(){api.setStats([['Puntos',score],['Líneas',lines],['Nivel',level],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Líneas'),lines],[T('Nivel'),level],[T('Récord'),api.best()]])}
   function reset(){board=Array.from({length:ROWS},()=>Array(COLS).fill(null));bag=[];next=draw7();score=0;lines=0;level=1;acc=0;clearing=null;spawn();stats()}
   function move(dx){if(!piece||clearing)return;if(!collide(piece.m,piece.x+dx,piece.y)){piece.x+=dx;api.sfx([[300,.02]])}}
   function rotate(){
@@ -56,7 +56,7 @@ RC.make['bloques']=function(api){
   function gameOver(){
     piece=null;api.sfx('die');
     const r=api.submit(score);api.online(score);
-    flow.over('Fin de partida',[`Puntos: ${score} · ${lines} líneas · nivel ${level}`,r.isNew?'¡Nuevo récord!':`Récord: ${r.best}`]);
+    flow.over(T('Fin de partida'),[T('Puntos: {0} · {1} líneas · nivel {2}',score,lines,level),r.isNew?T('¡Nuevo récord!'):T('Récord: {0}',r.best)]);
   }
   function step(dt){
     if(clearing){clearing.t-=dt/1000;if(clearing.t<=0)finishClear();return}
@@ -88,14 +88,14 @@ RC.make['bloques']=function(api){
     }
     cx.fillStyle=C.ph2;cx.fillRect(BW,0,1,H);
     const sx=BW+33;
-    text(cx,'SIG.',sx,14,6,C.amb);
+    text(cx,T('SIG.'),sx,14,6,C.amb);
     if(next){const m=SHAPES[next],o=(4-m.length)/2;cx.save();cx.translate(sx-20+o*CS,26+(next==='I'?-5:0));m.forEach((row,r)=>row.forEach((v,c)=>{if(v)cell(c,r,next)}));cx.restore()}
-    text(cx,'NIVEL',sx,92,6,C.amb);text(cx,String(level),sx,106,9,C.ph);
-    text(cx,'LÍNEAS',sx,132,6,C.amb);text(cx,String(lines),sx,146,9,C.ph);
-    text(cx,'↑ GIRA',sx,176,5,C.ph2);text(cx,'A CAE',sx,188,5,C.ph2);
+    text(cx,T('NIVEL'),sx,92,6,C.amb);text(cx,String(level),sx,106,9,C.ph);
+    text(cx,T('LÍNEAS'),sx,132,6,C.amb);text(cx,String(lines),sx,146,9,C.ph);
+    text(cx,T('↑ GIRA'),sx,176,5,C.ph2);text(cx,T('A CAE'),sx,188,5,C.ph2);
   }
   cv.draw=render;
-  const flow=api.flow({title:'Bloques',lines:['Encaja las piezas y completa líneas para borrarlas.','←/→ mover · ↑ girar · ↓ bajar · A (Espacio) dejar caer · P pausa. En el móvil: arrastra, toca para girar y desliza hacia abajo para dejar caer.'],reset,step,render});
+  const flow=api.flow({title:T('Bloques'),lines:[T('Encaja las piezas y completa líneas para borrarlas.'),T('←/→ mover · ↑ girar · ↓ bajar · A (Espacio) dejar caer · P pausa. En el móvil: arrastra, toca para girar y desliza hacia abajo para dejar caer.')],reset,step,render});
   // táctil: arrastrar mueve columna a columna, un toque gira, un deslizamiento rápido hacia abajo deja caer
   let tp=null;
   cv.pit.addEventListener('pointerdown',e=>{tp={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,acc:0};cv.pit.setPointerCapture(e.pointerId)});

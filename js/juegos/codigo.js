@@ -9,7 +9,7 @@ RC.make['codigo']=function(api){
   const RH=21,Y0=34,PX=40,PS=24,FX=148;
   const cv=api.canvas(W,H,330),cx=cv.cx;
   let secret,rows,cur,sel,score,round,revealT,t=0;
-  function stats(){api.setStats([['Puntos',score],['Código',round],['Récord',api.best()]])}
+  function stats(){api.setStats([[T('Puntos'),score],[T('Código'),round],[T('Récord'),api.best()]])}
   function newCode(){secret=Array.from({length:SLOTS},()=>Math.floor(Math.random()*COLS.length));rows=[];cur=[-1,-1,-1,-1];sel=0;revealT=0}
   function reset(){score=0;round=1;newCode();stats()}
   function grade(g){
@@ -29,7 +29,7 @@ RC.make['codigo']=function(api){
     if(rows.length>=TRIES){
       api.sfx('lose');revealT=-1;
       const res=api.submit(score);api.online(score);
-      return setTimeout(()=>{if(flow.state==='play')flow.over('Código no descubierto',[`Puntos: ${score} · ${round-1} códigos descubiertos`,res.isNew?'¡Nuevo récord!':`Récord: ${res.best}`])},1400);
+      return setTimeout(()=>{if(flow.state==='play')flow.over(T('Código no descubierto'),[T('Puntos: {0} · {1} códigos descubiertos',score,round-1),res.isNew?T('¡Nuevo récord!'):T('Récord: {0}',res.best)])},1400);
     }
     api.sfx('place');cur=cur.slice();sel=0;
   }
@@ -48,7 +48,7 @@ RC.make['codigo']=function(api){
     const show=revealT!==0;
     cx.strokeStyle=C.ph2;cx.lineWidth=1;cx.strokeRect(PX-14,6,PS*SLOTS+4,20);
     for(let i=0;i<SLOTS;i++){const x=PX+i*PS,y=16;if(show)peg(x,y,secret[i],7);else text(cx,'?',x,y+1,8,C.ph2)}
-    text(cx,show&&revealT>0?'¡BIEN!':'CÓDIGO',FX+20,16,6,show&&revealT>0?C.amb:C.ph2);
+    text(cx,show&&revealT>0?T('¡BIEN!'):T('CÓDIGO'),FX+20,16,6,show&&revealT>0?C.amb:C.ph2);
     for(let r=0;r<TRIES;r++){
       const y=H-14-r*RH,row=rows[r],active=r===rows.length&&revealT===0&&flow.state==='play';
       if(active){cx.fillStyle=C.dim;cx.globalAlpha=.45;cx.fillRect(4,y-RH/2+1,W-8,RH-2);cx.globalAlpha=1}
@@ -68,7 +68,7 @@ RC.make['codigo']=function(api){
     }
   }
   cv.draw=render;
-  const flow=api.flow({title:'Código',lines:['Adivina la combinación secreta de 4 colores en 10 intentos (puede haber colores repetidos).','Pistas: cuadro lleno = color en su sitio; hueco = color que está en otro sitio.','←/→ elegir hueco · ↑/↓ cambiar color · A comprobar. En el móvil, toca un hueco para cambiar su color y toca la A de la fila para comprobar.'],reset,step,render});
+  const flow=api.flow({title:T('Código'),lines:[T('Adivina la combinación secreta de 4 colores en 10 intentos (puede haber colores repetidos).'),T('Pistas: cuadro lleno = color en su sitio; hueco = color que está en otro sitio.'),T('←/→ elegir hueco · ↑/↓ cambiar color · A comprobar. En el móvil, toca un hueco para cambiar su color y toca la A de la fila para comprobar.')],reset,step,render});
   function setColor(d){if(cur[sel]<0)cur[sel]=d>0?0:COLS.length-1;else cur[sel]=(cur[sel]+d+COLS.length)%COLS.length;api.sfx('move')}
   cv.pit.addEventListener('pointerdown',e=>{
     e.preventDefault();if(flow.state!=='play'||revealT!==0)return;

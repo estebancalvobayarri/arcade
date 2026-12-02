@@ -17,9 +17,9 @@ const COL={en:0,ro:1};
 // 'texto en español': ['inglés', 'rumano']
 const TX={
 // ---- Menú y catálogo ----
-'Nivel 1 · Lógica y cuadrícula':['Level 1 · Logic and grids','Nivelul 1 · Logică și grile'],
-'Nivel 2 · Acción y reflejos':['Level 2 · Action and reflexes','Nivelul 2 · Acțiune și reflexe'],
-'Nivel 3 · Arcade clásico':['Level 3 · Classic arcade','Nivelul 3 · Arcade clasic'],
+'Lógica y cuadrícula':['Logic and grids','Logică și grile'],
+'Acción y reflejos':['Action and reflexes','Acțiune și reflexe'],
+'Arcade clásico':['Classic arcade','Arcade clasic'],
 'Tres en raya':['Tic-tac-toe','X și 0'],
 'Contra la máquina o a dos jugadores.':['Against the computer or two players.','Contra calculatorului sau în doi.'],
 'mejor racha {0}':['best streak {0}','cea mai bună serie {0}'],

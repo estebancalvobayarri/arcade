@@ -44,7 +44,7 @@ RC.sprite=(cx,rows,x,y,px,color)=>{cx.fillStyle=color;for(let r=0;r<rows.length;
 RC.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- Catálogo ---------- */
-const LEVELS=[T('Nivel 1 · Lógica y cuadrícula'),T('Nivel 2 · Acción y reflejos'),T('Nivel 3 · Arcade clásico')];
+const LEVELS=[T('Lógica y cuadrícula'),T('Acción y reflejos'),T('Arcade clásico')];
 const GAMES=[
   {lvl:0,id:'tres-en-raya',name:T('Tres en raya'),desc:T('Contra la máquina o a dos jugadores.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:0,id:'minas',name:T('Minas'),desc:T('Despeja el campo sin pisar ninguna.'),rec:n=>T('{0} victorias',n)},

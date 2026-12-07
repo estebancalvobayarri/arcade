@@ -1,9 +1,9 @@
 'use strict';
 /* Service worker de Retrocade: guarda la web en el dispositivo para que funcione sin conexión.
    Al publicar cambios, sube VERSION (y el ?v= de los scripts en index.html) para que se descarguen. */
-const VERSION='28';
+const VERSION='29';
 const CACHE='retrocade-v'+VERSION;
-const JUEGOS=['tres-en-raya','minas','cuatro-en-linea','memoria','serpiente','paletas','rompemuros','pajaro','invasores','bloques','rocas','reversi','motos','rana','alunizaje','flota','cajas','codigo','artilleria','misiles','ciempies','laberinto'];
+const JUEGOS=['tres-en-raya','minas','cuatro-en-linea','memoria','serpiente','paletas','rompemuros','pajaro','invasores','enjambre','bloques','rocas','reversi','motos','rana','alunizaje','flota','cajas','codigo','artilleria','misiles','ciempies','laberinto'];
 const PRECACHE=['./','./index.html','./manifest.webmanifest','./iconos/icono-192.png','./iconos/icono-512.png','./iconos/apple-touch-icon.png','./iconos/favicon-32.png','./iconos/credito-pixel.svg',
   './js/idiomas.js?v='+VERSION,'./js/nucleo.js?v='+VERSION,'./js/imagen-records.js?v='+VERSION,...JUEGOS.map(j=>`./js/juegos/${j}.js?v=${VERSION}`)];
 

@@ -56,6 +56,8 @@ const TX={
 'Ángulo, potencia y viento: acierta al rival.':['Angle, power and wind: hit your rival.','Unghi, putere și vânt: nimerește adversarul.'],
 'Invasores':['Invaders','Invadatorii'],
 'Oleadas de alienígenas en formación.':['Waves of aliens in formation.','Valuri de extratereștri în formație.'],
+'Enjambre':['Swarm','Roiul'],
+'Insectos en formación que atacan en picado.':['Insects in formation that dive at you.','Insecte în formație care atacă în picaj.'],
 'Bloques':['Blocks','Blocuri'],
 'Encaja piezas y completa líneas.':['Fit pieces and complete lines.','Potrivește piese și completează linii.'],
 'Rocas espaciales':['Space rocks','Roci spațiale'],
@@ -275,6 +277,14 @@ const TX={
 'Tu turno: elige columna':['Your turn: pick a column','Rândul tău: alege o coloană'],
 'Tablero lleno: empate.':['Board full: draw.','Tabla e plină: egalitate.'],
 
+// ---- Enjambre ----
+'Derriba el enjambre antes de que te alcance. La reina aguanta dos disparos y puede capturar tu nave con un rayo: derríbala en vuelo para recuperarla y llevar nave doble.':['Shoot down the swarm before it gets you. The queen takes two hits and can capture your ship with a beam: shoot her down in flight to get it back and fly a double ship.','Doboară roiul înainte să te ajungă. Regina rezistă la două lovituri și îți poate captura nava cu o rază: doboar-o în zbor ca s-o recuperezi și să ai navă dublă.'],
+'FASE DE BONIFICACIÓN':['BONUS STAGE','ETAPĂ BONUS'],
+'¡NAVE CAPTURADA!':['SHIP CAPTURED!','NAVĂ CAPTURATĂ!'],
+'¡NAVE RESCATADA!':['SHIP RESCUED!','NAVĂ SALVATĂ!'],
+'NAVE PERDIDA':['SHIP LOST','NAVĂ PIERDUTĂ'],
+'¡PERFECTO! +{0}':['PERFECT! +{0}','PERFECT! +{0}'],
+'IMPACTOS {0}/24 · +{1}':['HITS {0}/24 · +{1}','LOVITURI {0}/24 · +{1}'],
 // ---- Hundir la flota ----
 ' barcos':[' ships',' nave'],
 '¡Flota enemiga hundida!':['Enemy fleet sunk!','Flota inamică scufundată!'],

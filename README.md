@@ -22,6 +22,7 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 | 2 · Acción y reflejos | Rana | 1 | ✅ |
 | 2 · Acción y reflejos | Artillería | 1–2 | ✅ |
 | 3 · Arcade clásico | Invasores | 1 | ✅ |
+| 3 · Arcade clásico | Enjambre | 1 | ✅ |
 | 3 · Arcade clásico | Bloques | 1 | ✅ |
 | 3 · Arcade clásico | Rocas espaciales | 1 | ✅ |
 | 3 · Arcade clásico | Alunizaje | 1 | ✅ |

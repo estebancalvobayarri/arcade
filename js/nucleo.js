@@ -62,6 +62,7 @@ const GAMES=[
   {lvl:1,id:'rana',name:T('Rana'),desc:T('Cruza la carretera y el río.')},
   {lvl:1,id:'artilleria',name:T('Artillería'),desc:T('Ángulo, potencia y viento: acierta al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:2,id:'invasores',name:T('Invasores'),desc:T('Oleadas de alienígenas en formación.')},
+  {lvl:2,id:'enjambre',name:T('Enjambre'),desc:T('Insectos en formación que atacan en picado.')},
   {lvl:2,id:'bloques',name:T('Bloques'),desc:T('Encaja piezas y completa líneas.')},
   {lvl:2,id:'rocas',name:T('Rocas espaciales'),desc:T('Gira, dispara y esquiva.')},
   {lvl:2,id:'alunizaje',name:T('Alunizaje'),desc:T('Pósate en la luna sin estrellarte.')},
@@ -86,7 +87,7 @@ const BOARDS={
   'flota':{unit:'Disparos',asc:true,what:T('Menos disparos para hundir la flota de la máquina.')},
   'codigo':{unit:'Puntos',what:T('Más puntos cuantos menos intentos por código.')},
   'artilleria':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
-  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
+  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'enjambre':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
 };
 const fmtScore=(gid,n)=>(BOARDS[gid].fmt||String)(n);
 async function rpc(fn,body){

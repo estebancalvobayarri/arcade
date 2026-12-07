@@ -225,7 +225,7 @@ function route(){
   curKey=key;document.body.dataset.view=key==='inicio'?'inicio':key==='records'?'records':'juego';gameMode(!!g);
   if(cur){try{cur.destroy&&cur.destroy()}catch(e){}cur=null}
   if(curApi){curApi._clean.forEach(f=>{try{f()}catch(e){}});curApi=null}
-  held.clear();RC.boardKey=null;
+  releaseAll();RC.boardKey=null;
   if(g)openGame(g);else if(key==='records')showBoard();else showMenu();
 }
 // El menú agrupa los juegos por nivel en desplegables; solo puede haber uno abierto a la vez.
@@ -391,7 +391,7 @@ addEventListener('keydown',e=>{
   press(m[0],m[1],e.repeat);
 });
 addEventListener('keyup',e=>{const m=KEYMAP[e.code];if(m)held.delete(m[0]+':'+m[1])});
-addEventListener('blur',()=>held.clear());
+addEventListener('blur',()=>releaseAll());
 /* Cruceta táctil: responde a dónde está el dedo dentro de la cruceta, no al botón que tocó primero,
    así que se puede deslizar el pulgar entre direcciones sin levantarlo. En diagonal se mantienen
    pulsadas las dos direcciones (para los juegos de movimiento libre), pero solo se envía una pulsación,
@@ -418,10 +418,12 @@ function dTrack(e){
     if(main){press(main,0);const rep=()=>{if(dMain!==main)return;press(main,0,true);dRep=setTimeout(rep,90)};dRep=setTimeout(rep,320)}
   }
 }
-dpad.addEventListener('pointerdown',e=>{e.preventDefault();if(dPtr!==null)return;dPtr=e.pointerId;try{dpad.setPointerCapture(e.pointerId)}catch(_){}dTrack(e)});
+// Un toque nuevo siempre toma el control: si el sistema se tragó el «dedo levantado» del anterior, la cruceta no se queda bloqueada.
+dpad.addEventListener('pointerdown',e=>{e.preventDefault();if(dPtr!==null&&dPtr!==e.pointerId)dRelease();dPtr=e.pointerId;try{dpad.setPointerCapture(e.pointerId)}catch(_){}dTrack(e)});
 dpad.addEventListener('pointermove',e=>{if(e.pointerId===dPtr)dTrack(e)});
 const dEnd=e=>{if(e.pointerId!==dPtr)return;dPtr=null;dRelease()};
-dpad.addEventListener('pointerup',dEnd);dpad.addEventListener('pointercancel',dEnd);
+dpad.addEventListener('pointerup',dEnd);dpad.addEventListener('pointercancel',dEnd);dpad.addEventListener('lostpointercapture',dEnd);
+addEventListener('pointerup',dEnd);addEventListener('pointercancel',dEnd);
 for(const b of document.querySelectorAll('[data-k]')){
   const k=b.dataset.k;
   b.addEventListener('click',e=>{if(e.detail===0)press(k,0)}); // con teclado (botón enfocado + Intro)
@@ -430,8 +432,16 @@ for(const b of document.querySelectorAll('[data-k]')){
   // A y B: se capturan para que no se suelten si el dedo se mueve un poco
   const up=e=>{held.delete(k+':0');b.classList.remove('on')};
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}held.add(k+':0');b.classList.add('on');press(k,0)});
-  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
 }
+// Suelta todo (teclas, cruceta y botones) cuando la página pierde el foco, se oculta o se cambia de pantalla:
+// así nada se queda «pulsado» si el sistema no avisa de que se levantó el dedo o la tecla.
+function releaseAll(){held.clear();dPtr=null;dRelease();for(const b of document.querySelectorAll('[data-k].on'))b.classList.remove('on')}
+RC.releaseAll=releaseAll;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+addEventListener('pagehide',releaseAll);
+// En Mac, si se suelta una tecla mientras se mantiene Cmd, el navegador no avisa: se suelta todo al soltar Cmd/Ctrl/Alt.
+addEventListener('keyup',e=>{if(['Meta','Control','Alt'].includes(e.key))releaseAll()});
 
 /* ---------- Modo juego en el móvil ---------- */
 // Mientras se juega: sin zoom (tampoco con dos dedos en iPhone), sin desplazar la página y con la

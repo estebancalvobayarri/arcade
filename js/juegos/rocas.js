@@ -6,7 +6,7 @@ RC.make['rocas']=function(api){
   const C=RC.C,text=RC.text;
   const W=320,H=240,SIZES={3:{r:20,pts:20},2:{r:11,pts:50},1:{r:6,pts:100}};
   const cv=api.canvas(W,H,620),cx=cv.cx;
-  let ship,bullets,rocks,parts,score,lives,wave,cool,inv,deadT,waveT,thrusting,extra;
+  let ship,bullets,rocks,parts,score,lives,wave,cool,inv,deadT,waveT,thrusting,extra,hypT=0;
   const wrap=o=>{if(o.x<0)o.x+=W;if(o.x>W)o.x-=W;if(o.y<0)o.y+=H;if(o.y>H)o.y-=H};
   // distancia teniendo en cuenta que la pantalla "da la vuelta"
   const dist=(a,b)=>{let dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);dx=Math.min(dx,W-dx);dy=Math.min(dy,H-dy);return Math.hypot(dx,dy)};
@@ -21,9 +21,16 @@ RC.make['rocas']=function(api){
       rocks.push(rock(p.x,p.y,3,16+wave*3+Math.random()*16));
     }
   }
-  function newShip(){ship={x:W/2,y:H/2,a:-Math.PI/2,vx:0,vy:0};inv=2}
+  function newShip(p){p=p||{x:W/2,y:H/2};ship={x:p.x,y:p.y,a:-Math.PI/2,vx:0,vy:0};inv=2}
+  // Sitio para reaparecer: el centro si está despejado; si no, el punto más alejado de las rocas.
+  function safeSpot(){
+    const room=p=>Math.min(999,...rocks.map(r=>dist(r,p)-r.r));
+    let best={x:W/2,y:H/2},bd=room(best);if(bd>30)return best;
+    for(let i=0;i<40;i++){const p={x:24+Math.random()*(W-48),y:24+Math.random()*(H-48)},d=room(p);if(d>bd){bd=d;best=p}}
+    return best;
+  }
   function stats(){api.setStats([[T('Puntos'),score],[T('Vidas'),lives],[T('Oleada'),wave],[T('Récord'),api.best()]])}
-  function reset(){score=0;lives=3;wave=1;bullets=[];parts=[];cool=0;deadT=0;waveT=0;extra=10000;newShip();spawnWave();stats()}
+  function reset(){score=0;lives=3;wave=1;bullets=[];parts=[];cool=0;deadT=0;waveT=0;hypT=0;extra=10000;newShip();spawnWave();stats()}
   function burst(x,y,n,col){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=20+Math.random()*60;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.4+Math.random()*.5,col})}}
   function fire(){
     if(deadT>0||cool>0||bullets.length>=5||flow.state!=='play')return;
@@ -31,7 +38,7 @@ RC.make['rocas']=function(api){
     bullets.push({x:ship.x+Math.cos(ship.a)*8,y:ship.y+Math.sin(ship.a)*8,vx:ship.vx+Math.cos(ship.a)*240,vy:ship.vy+Math.sin(ship.a)*240,t:.9});
     api.sfx('shoot');
   }
-  function hyperspace(){if(deadT>0||flow.state!=='play')return;burst(ship.x,ship.y,8,C.blu);ship.x=Math.random()*W;ship.y=Math.random()*H;ship.vx=ship.vy=0;api.sfx('rotate')}
+  function hyperspace(){if(deadT>0||hypT>0||flow.state!=='play')return;hypT=.8;burst(ship.x,ship.y,8,C.blu);ship.x=Math.random()*W;ship.y=Math.random()*H;ship.vx=ship.vy=0;api.sfx('rotate')}
   function split(i){
     const r=rocks[i];rocks.splice(i,1);
     score+=SIZES[r.size].pts;burst(r.x,r.y,6+r.size*3,C.ph2);api.sfx('boom');
@@ -58,11 +65,10 @@ RC.make['rocas']=function(api){
     if(lives<=0)return;
     if(deadT>0){
       deadT-=s;
-      // reaparece cuando el centro está despejado
-      if(deadT<=0){if(rocks.every(r=>dist(r,{x:W/2,y:H/2})>r.r+30))newShip();else deadT=.05}
+      if(deadT<=0)newShip(safeSpot());
       return;
     }
-    cool=Math.max(0,cool-s);inv=Math.max(0,inv-s);
+    cool=Math.max(0,cool-s);inv=Math.max(0,inv-s);hypT=Math.max(0,hypT-s);
     const turn=(api.down('right')?1:0)-(api.down('left')?1:0);
     ship.a+=turn*4.2*s;
     thrusting=api.down('up');
@@ -102,6 +108,7 @@ RC.make['rocas']=function(api){
   const flow=api.flow({title:T('Rocas espaciales'),lines:[T('Destruye las rocas: las grandes se parten en trozos más pequeños.'),T('←/→ girar · ↑ propulsar · A disparar · ↓ hiperespacio. En el móvil, usa la cruceta y A; tocar la pantalla también dispara.')],reset,step,render});
   cv.pit.addEventListener('pointerdown',e=>{e.preventDefault();fire()});
   flow.intro();
-  return{onKey(k){if(flow.key(k))return;if(k==='a')fire();if(k==='down')hyperspace()}};
+  // El hiperespacio solo con una pulsación nueva: mantener ↓ (o la repetición de la cruceta) no lo encadena.
+  return{onKey(k,p,rep){if(flow.key(k))return;if(k==='a')fire();if(k==='down'&&!rep)hyperspace()}};
 };
 }

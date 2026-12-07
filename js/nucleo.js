@@ -235,6 +235,8 @@ let lastGame=null;
 // Juego de la semana: cambia cada lunes (hora local). Los juegos salen en un orden aleatorio pero fijo
 // (igual para todos los jugadores): cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo.
 const WEEK0=Date.UTC(2026,10,30); // lunes 30-11-2026, primera semana
+// Semanas con el juego elegido a mano: número de semana (0 = la del 30-11-2026) → id del juego
+const WEEK_PICK={1:'invasores'}; // semana del 7 al 13-12-2026
 function weekGame(){
   const list=GAMES.filter(g=>RC.make[g.id]);if(!list.length)return null;
   const now=new Date(),w=Math.max(0,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-WEEK0)/864e5/7));
@@ -243,7 +245,11 @@ function weekGame(){
   // que no se repita el mismo juego dos semanas seguidas al empezar una vuelta nueva
   if(c>0&&a[0]===order(c-1)[n-1])[a[0],a[1]]=[a[1],a[0]];
   const now0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),left=7-Math.round((now0-WEEK0)/864e5)%7;
-  return{g:a[w%n],left};
+  // juego elegido a mano para una semana concreta; la semana siguiente no lo repite
+  const forced=WEEK_PICK[w],prev=WEEK_PICK[w-1];
+  let g=forced&&list.find(x=>x.id===forced)||a[w%n];
+  if(!forced&&prev&&g.id===prev)g=a[(w+1)%n];
+  return{g,left};
 }
 function weekBox(){
   const wk=weekGame();if(!wk)return '';const {g,left}=wk;

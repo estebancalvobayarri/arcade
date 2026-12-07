@@ -32,7 +32,7 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 
 ## Juego de la semana
 
-El menú empieza con un recuadro con el **juego de la semana**, que cambia cada lunes (hora local del dispositivo). Los juegos salen en un orden aleatorio pero fijo, el mismo para todos los jugadores: cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo. La primera semana es la del lunes 30-11-2026 (`WEEK0` en `js/nucleo.js`). Si se añade un juego nuevo, el orden se vuelve a barajar.
+El menú empieza con un recuadro con el **juego de la semana**, que cambia cada lunes (hora local del dispositivo). Los juegos salen en un orden aleatorio pero fijo, el mismo para todos los jugadores: cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo. La primera semana es la del lunes 30-11-2026 (`WEEK0` en `js/nucleo.js`). Si se añade un juego nuevo, el orden se vuelve a barajar. Para fijar a mano el juego de una semana, añade su número de semana y el id del juego en `WEEK_PICK` (por ejemplo `{1:'invasores'}` para la del 7-12-2026); la semana siguiente no lo repite.
 
 ## Compartir
 

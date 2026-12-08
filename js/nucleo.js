@@ -371,6 +371,7 @@ function openGame(g){
       const onVis=()=>{if(document.hidden)f.pause()};
       document.addEventListener('visibilitychange',onVis);
       api.onCleanup(()=>{loop.stop();document.removeEventListener('visibilitychange',onVis)});
+      api._flow=f;
       return f;
     }
   };
@@ -382,8 +383,16 @@ function openGame(g){
 // Cada tecla lleva su jugador: 1 = WASD, 2 = flechas, 0 = común (cruceta, Espacio, Esc...).
 const KEYMAP={KeyW:['up',1],KeyS:['down',1],KeyA:['left',1],KeyD:['right',1],ArrowUp:['up',2],ArrowDown:['down',2],ArrowLeft:['left',2],ArrowRight:['right',2],Space:['a',0],Enter:['start',0],KeyP:['p',0],KeyF:['f',0],Escape:['b',0]};
 const held=new Set();
+// B (o Esc) vuelve al menú solo si no hay una partida en marcha: en el cartel de inicio, en el de fin de
+// partida o fuera de los juegos. Para salir en mitad de una partida está el botón «◀ Menú».
+function canLeaveWithB(){
+  if(!cur)return true;                                   // récords u otra pantalla sin juego
+  if(cur.canLeave)return !!cur.canLeave();               // el juego decide (p. ej. Serpiente)
+  if(curApi&&curApi._flow)return ['ready','over'].includes(curApi._flow.state);
+  return !!document.querySelector('#screen .stage .ov'); // juegos de tablero: solo con un cartel abierto
+}
 function press(k,p=0,rep=false){
-  if(k==='b'){if(curKey!=='inicio'){sfx('move');go('inicio')}return}
+  if(k==='b'){if(curKey!=='inicio'&&canLeaveWithB()){sfx('move');go('inicio')}return}
   if(cur)cur.onKey(k,p,rep);else if(RC.boardKey)RC.boardKey(k);else menuKey(k);
 }
 addEventListener('keydown',e=>{

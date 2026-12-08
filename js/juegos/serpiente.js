@@ -112,6 +112,6 @@ RC.make['serpiente']=function(api){
     bs[i].focus({preventScroll:true});api.sfx('move');
   }
   intro();size();
-  return{onKey,destroy(){loop.stop();ro.disconnect();document.removeEventListener('visibilitychange',onVis)}};
+  return{onKey,canLeave:()=>state==='ready'||state==='over',destroy(){loop.stop();ro.disconnect();document.removeEventListener('visibilitychange',onVis)}};
 };
 }

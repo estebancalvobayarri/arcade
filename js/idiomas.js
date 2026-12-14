@@ -379,7 +379,12 @@ const TX={
 'Menos tiempo en repartir el terreno.':['Least time to divide up the land.','Cel mai scurt timp pentru a împărți terenul.'],
 // ---- Trazo ----
 'Empieza en el 1 y arrastra: pasa por los números en orden y por todas las casillas.':['Start at 1 and drag: go through the numbers in order and through every cell.','Începe de la 1 și trage: treci prin numere în ordine și prin toate căsuțele.'],
-'Menos tiempo en completar el trazo.':['Least time to complete the path.','Cel mai scurt timp pentru a termina traseul.'],
+'Menos tiempo en completar las 5 partidas del nivel.':['Least time to complete the 5 boards of the level.','Cel mai scurt timp pentru a termina cele 5 table ale nivelului.'],
+'Reiniciar nivel':['Restart level','Repornește nivelul'],
+'Partida':['Board','Tabla'],
+'Partida {0} de {1}':['Board {0} of {1}','Tabla {0} din {1}'],
+'¡Partida {0} de {1} superada!':['Board {0} of {1} cleared!','Tabla {0} din {1} terminată!'],
+'¡Nivel completado en {0} s!':['Level completed in {0} s!','Nivel terminat în {0} s!'],
 // ---- Trazo y Parcelas ----
 'Nuevo tablero':['New board','Tablă nouă'],
 '¡Resuelto en {0} s!':['Solved in {0} s!','Rezolvat în {0} s!'],

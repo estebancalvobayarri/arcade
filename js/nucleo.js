@@ -88,7 +88,7 @@ const BOARDS={
   'motos':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
   'flota':{unit:'Disparos',asc:true,what:T('Menos disparos para hundir la flota de la máquina.')},
   'codigo':{unit:'Puntos',what:T('Más puntos cuantos menos intentos por código.')},
-  'trazo':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en completar el trazo.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
+  'trazo':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en completar las 5 partidas del nivel.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
   'parcelas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en repartir el terreno.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
   'artilleria':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
   'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'enjambre':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}

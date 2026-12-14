@@ -37,6 +37,10 @@ const TX={
 'mejor: {0} disparos':['best: {0} shots','record: {0:de} trageri'],
 'Cajas':['Boxes','Cutii'],
 'Empuja cada caja a su sitio.':['Push every box into place.','Împinge fiecare cutie la locul ei.'],
+'Trazo':['Trace','Traseul'],
+'Une los números en orden pasando por todas las casillas.':['Join the numbers in order, passing through every cell.','Unește numerele în ordine trecând prin toate căsuțele.'],
+'Parcelas':['Plots','Parcele'],
+'Divide el terreno en rectángulos según las pistas.':['Divide the land into rectangles following the clues.','Împarte terenul în dreptunghiuri după indicii.'],
 '{0} niveles resueltos':['{0} levels solved','{0:de} niveluri rezolvate'],
 'Código':['Code','Cod'],
 'Descifra la combinación de colores.':['Crack the colour combination.','Descifrează combinația de culori.'],
@@ -370,6 +374,16 @@ const TX={
 'Tu moto deja una estela que no se borra. No choques con los muros ni con ninguna estela.':['Your bike leaves a trail that never fades. Don’t hit the walls or any trail.','Motorul tău lasă o urmă care nu se șterge. Nu te lovi de ziduri sau de vreo urmă.'],
 'A dobles: J1 (verde) con WASD o la cruceta, J2 (ámbar) con las flechas. En el móvil, desliza en tu mitad.':['2 players: P1 (green) with WASD or the D-pad, P2 (amber) with the arrows. On mobile, swipe on your half.','În doi: J1 (verde) cu WASD sau crucea, J2 (chihlimbar) cu săgețile. Pe mobil, glisează pe jumătatea ta.'],
 
+// ---- Parcelas ----
+'Arrastra para marcar una parcela. Cada una, con una sola pista: su número de casillas y su forma.':['Drag to mark a plot. Each one holds exactly one clue: its number of cells and its shape.','Trage ca să marchezi o parcelă. Fiecare are un singur indiciu: numărul de căsuțe și forma.'],
+'Menos tiempo en repartir el terreno.':['Least time to divide up the land.','Cel mai scurt timp pentru a împărți terenul.'],
+// ---- Trazo ----
+'Empieza en el 1 y arrastra: pasa por los números en orden y por todas las casillas.':['Start at 1 and drag: go through the numbers in order and through every cell.','Începe de la 1 și trage: treci prin numere în ordine și prin toate căsuțele.'],
+'Menos tiempo en completar el trazo.':['Least time to complete the path.','Cel mai scurt timp pentru a termina traseul.'],
+// ---- Trazo y Parcelas ----
+'Nuevo tablero':['New board','Tablă nouă'],
+'¡Resuelto en {0} s!':['Solved in {0} s!','Rezolvat în {0} s!'],
+'Casillas':['Cells','Căsuțe'],
 // ---- Pájaro saltarín ----
 '¡Plaf!':['Splat!','Pleosc!'],
 '¡PULSA PARA VOLAR!':['PRESS TO FLY!','APASĂ CA SĂ ZBORI!'],

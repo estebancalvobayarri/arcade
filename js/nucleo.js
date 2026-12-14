@@ -54,6 +54,8 @@ const GAMES=[
   {lvl:0,id:'flota',name:T('Hundir la flota'),desc:T('Agua, tocado y hundido.'),duo:1,rec:n=>T('mejor: {0} disparos',n)},
   {lvl:0,id:'cajas',name:T('Cajas'),desc:T('Empuja cada caja a su sitio.'),rec:n=>T('{0} niveles resueltos',n)},
   {lvl:0,id:'codigo',name:T('Código'),desc:T('Descifra la combinación de colores.')},
+  {lvl:0,id:'trazo',name:T('Trazo'),desc:T('Une los números en orden pasando por todas las casillas.'),rec:n=>T('{0} victorias',n)},
+  {lvl:0,id:'parcelas',name:T('Parcelas'),desc:T('Divide el terreno en rectángulos según las pistas.'),rec:n=>T('{0} victorias',n)},
   {lvl:1,id:'serpiente',name:T('Serpiente'),desc:T('Come, crece y no te muerdas. Duelo a dos.'),duo:1},
   {lvl:1,id:'paletas',name:T('Paletas'),desc:T('El tenis de mesa de toda la vida.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:1,id:'rompemuros',name:T('Rompemuros'),desc:T('Pelota, pala y un muro de ladrillos.')},
@@ -86,6 +88,8 @@ const BOARDS={
   'motos':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
   'flota':{unit:'Disparos',asc:true,what:T('Menos disparos para hundir la flota de la máquina.')},
   'codigo':{unit:'Puntos',what:T('Más puntos cuantos menos intentos por código.')},
+  'trazo':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en completar el trazo.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
+  'parcelas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en repartir el terreno.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
   'artilleria':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
   'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'enjambre':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
 };

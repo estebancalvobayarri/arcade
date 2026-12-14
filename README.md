@@ -14,6 +14,8 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 | 1 · Lógica y cuadrícula | Hundir la flota | 1–2 | ✅ |
 | 1 · Lógica y cuadrícula | Cajas | 1 | ✅ |
 | 1 · Lógica y cuadrícula | Código | 1 | ✅ |
+| 1 · Lógica y cuadrícula | Trazo | 1 | ✅ |
+| 1 · Lógica y cuadrícula | Parcelas | 1 | ✅ |
 | 2 · Acción y reflejos | Serpiente | 1–2 | ✅ |
 | 2 · Acción y reflejos | Paletas | 1–2 | ✅ |
 | 2 · Acción y reflejos | Rompemuros | 1 | ✅ |
@@ -74,7 +76,7 @@ Archivos: `manifest.webmanifest`, `sw.js` (service worker) e `iconos/`.
 
 Cada juego (salvo Cajas, que guarda los niveles resueltos en el dispositivo) tiene un top 25 compartido por todos los jugadores (menú → **★ Récords online**). Al acabar una partida, si la puntuación entra en el top 25, la web pide un nombre (hasta 12 caracteres) y lo recuerda para la próxima vez.
 
-- En Minas cuenta el menor tiempo, con una tabla por nivel. En Hundir la flota, los menos disparos para ganar a la máquina.
+- En Minas, Trazo y Parcelas cuenta el menor tiempo, con una tabla por nivel. En Hundir la flota, los menos disparos para ganar a la máquina.
 - En Tres en raya, Cuatro en línea, Reversi, Paletas, Motos de luz y Artillería cuenta la mejor racha de victorias seguidas contra la máquina (por nivel de dificultad donde lo hay). La racha se ofrece para guardar cuando se pierde.
 - En Memoria de colores y Serpiente cuenta el modo de 1 jugador.
 

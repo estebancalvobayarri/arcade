@@ -62,7 +62,7 @@ const GAMES=[
   {lvl:1,id:'pajaro',name:T('Pájaro saltarín'),desc:T('Aletea entre las tuberías.')},
   {lvl:1,id:'motos',name:T('Motos de luz'),desc:T('Deja tu estela y encierra al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:1,id:'rana',name:T('Rana'),desc:T('Cruza la carretera y el río.')},
-  {lvl:1,id:'reparto',name:T('Noche de reparto'),desc:T('Cuela los regalos por las chimeneas desde el trineo.'),especial:true,pagina:'reparto/'},
+  {lvl:1,id:'reparto',name:T('Noche de reparto'),desc:T('Cuela los regalos por las chimeneas desde el trineo.'),especial:true,pagina:'reparto/',temporada:{desde:[12,1,0],hasta:[1,7,1]}},
   {lvl:1,id:'artilleria',name:T('Artillería'),desc:T('Ángulo, potencia y viento: acierta al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:2,id:'invasores',name:T('Invasores'),desc:T('Oleadas de alienígenas en formación.')},
   {lvl:2,id:'enjambre',name:T('Enjambre'),desc:T('Insectos en formación que atacan en picado.')},
@@ -73,6 +73,16 @@ const GAMES=[
   {lvl:2,id:'ciempies',name:T('Ciempiés'),desc:T('Dispara al ciempiés entre las setas.')},
   {lvl:2,id:'laberinto',name:T('Laberinto'),desc:T('Recoge los puntos y esquiva los virus.')}
 ];
+// Juegos de temporada: [mes, día, hora] de inicio (incluida) y de fin (excluida), con la hora del dispositivo.
+// Fuera de ese periodo el juego desaparece del menú, del juego de la semana y de los récords (sus récords
+// se conservan en la base de datos) y vuelve solo cada año. Noche de reparto: del 1 de diciembre a las 0:00
+// al 7 de enero a la 1:00.
+function enTemporada(t){
+  const n=new Date(),v=(n.getMonth()+1)*1e4+n.getDate()*100+n.getHours();
+  const a=t.desde[0]*1e4+t.desde[1]*100+(t.desde[2]||0),b=t.hasta[0]*1e4+t.hasta[1]*100+(t.hasta[2]||0);
+  return a<=b?(v>=a&&v<b):(v>=a||v<b);
+}
+for(let i=GAMES.length-1;i>=0;i--)if(GAMES[i].temporada&&!enTemporada(GAMES[i].temporada))GAMES.splice(i,1);
 
 /* ---------- Récords online (Supabase) ---------- */
 // La clave publicable es pública por diseño: la tabla solo se puede leer y escribir a través de

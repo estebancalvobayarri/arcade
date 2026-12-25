@@ -76,7 +76,7 @@ const GAMES=[
 /* ---------- Récords online (Supabase) ---------- */
 // La clave publicable es pública por diseño: la tabla solo se puede leer y escribir a través de
 // las funciones arcade_top y arcade_submit, que validan cada envío.
-const ONLINE={url:'https://sqtgnlfsydcecpxtumol.supabase.co',key:'sb_publishable_jlUCcinmm04OR4euF_p8fw_ZBPV-c96'};
+const ONLINE={url:'https://cwgzizzuktuhrskbpfze.supabase.co',key:'sb_publishable_H3BWe3vSkAbQVnTSeELftQ_gdLeIcoq'};
 const BOARDS={
   'tres-en-raya':{unit:'Racha',what:T('Victorias seguidas contra la máquina.'),variants:[['facil',T('Fácil')],['dificil',T('Difícil')]]},
   'minas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en despejar el campo.'),variants:[['facil',T('Fácil')],['medio',T('Medio')],['dificil',T('Difícil')]]},

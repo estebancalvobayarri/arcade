@@ -16,10 +16,12 @@ css.textContent=`
 .nieve-pared{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .nieve-caja{position:absolute;left:10px;right:10px;top:-9px;height:20px;width:calc(100% - 20px);pointer-events:none;filter:drop-shadow(0 2px 0 #9fb4bd66)}
 .brand{position:relative}
-.plate{padding-top:12px}
-.gorro{position:absolute;left:-14px;top:-27px;width:44px;height:36px;padding:0;border:0;background:none;cursor:pointer;transform:rotate(-14deg);transform-origin:40% 90%;filter:drop-shadow(0 1px 0 #6d5f4a88)}
-.gorro svg{display:block;width:34px;height:auto;margin:3px 0 0 2px}
-.gorro:hover{transform:rotate(-20deg)}.gorro:focus-visible{outline:3px solid var(--red);outline-offset:1px;border-radius:4px}
+.plate{padding-top:20px}
+/* medidas en em: el gorro crece con las letras y su borde blanco apoya justo sobre la R */
+.gorro{position:absolute;left:-.16em;top:-1.25em;width:1.6em;height:1.28em;padding:0;border:0;background:none;font-size:1em;cursor:pointer;transform:rotate(-7deg);transform-origin:40% 100%;filter:drop-shadow(0 1px 0 #6d5f4a88)}
+.gorro::before{content:'';position:absolute;inset:-8px -10px -12px} /* zona de pulsación más amplia */
+.gorro svg{display:block;width:100%;height:100%}
+.gorro:hover{transform:rotate(-13deg)}.gorro:focus-visible{outline:3px solid var(--red);outline-offset:1px;border-radius:4px}
 .stripes{margin-right:6px}
 .bezel{position:relative}
 .luces{position:absolute;left:0;top:0;width:100%;height:30px;pointer-events:none;z-index:10;overflow:visible}
@@ -35,7 +37,6 @@ css.textContent=`
 .menu>h1{position:relative}
 .arbolito{position:absolute;right:4px;top:-8px;width:44px;height:56px;image-rendering:pixelated;pointer-events:none}
 @media(max-width:600px){
-  .gorro{left:-13px;top:-25px}.gorro svg{width:28px;margin-top:6px}
   .menu>.hint{padding-right:54px}
   .semana .escena{position:static;transform:none;width:100%;max-width:252px;height:auto;aspect-ratio:21/10;justify-self:center;order:-1}
   .semana:has(.escena)>span,.semana:has(.escena)>b,.semana:has(.escena)>small,.semana:has(.escena)>i{max-width:none}

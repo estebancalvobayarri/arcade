@@ -213,6 +213,26 @@ const TX={
 'OLEADA {0}':['WAVE {0}','VALUL {0}'],
 'OLEADA ':['WAVE ','VALUL '],
 
+// ---- Noche de reparto ----
+'Noche de reparto':['Delivery night','Noaptea cadourilor'],
+'Cuela los regalos por las chimeneas desde el trineo.':['Drop presents down the chimneys from your sleigh.','Aruncă din sanie cadourile pe hornuri.'],
+'Suelta los regalos en las chimeneas con flecha, un poco antes de llegar. Más alto, más puntos; los aciertos seguidos multiplican.':['Drop presents into the chimneys with an arrow, just before you reach them. Higher drops score more, and streaks multiply.','Lasă cadourile în hornurile cu săgeată, puțin înainte să ajungi. De mai sus, mai multe puncte; reușitele la rând se înmulțesc.'],
+'Cruceta para volar y A para soltar. Esquiva abetos, bolas de nieve y cohetes. En el móvil también puedes arrastrar y tocar.':['D-pad to fly and A to drop. Dodge fir trees, snowballs and rockets. On mobile you can also drag and tap.','Crucea pentru zbor și A pentru a lăsa cadoul. Ferește-te de brazi, bulgări și rachete. Pe mobil poți și să tragi cu degetul și să atingi.'],
+'Barrio':['Area','Cartier'],
+'BARRIO {0}':['AREA {0}','CARTIER {0}'],
+'+1 VIDA':['+1 LIFE','+1 VIAȚĂ'],
+'RACHA PERDIDA':['STREAK LOST','SERIE PIERDUTĂ'],
+'AQUÍ NO':['NOT HERE','NU AICI'],
+'Fin del reparto':['Delivery over','Sfârșitul livrării'],
+'Puntos: {0} · {1} regalos entregados':['Points: {0} · {1} presents delivered','Puncte: {0} · {1:de} cadouri livrate'],
+
+// ---- Navidad ----
+'¡Feliz Navidad!':['Merry Christmas!','Crăciun fericit!'],
+'¡Felices fiestas!':['Happy holidays!','Sărbători fericite!'],
+'¡Feliz {0}!':['Happy {0}!','La mulți ani, {0}!'],
+'¡Felices Reyes!':['Happy Epiphany!','Bobotează fericită!'],
+'Tocar un villancico':['Play a carol','Cântă un colind'],
+
 // ---- Alunizaje ----
 'Naves':['Ships','Nave'],
 '¡ALUNIZAJE! +{0}':['TOUCHDOWN! +{0}','ASELENIZARE! +{0}'],

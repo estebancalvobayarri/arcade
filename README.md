@@ -22,6 +22,7 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 | 2 · Acción y reflejos | Pájaro saltarín | 1 | ✅ |
 | 2 · Acción y reflejos | Motos de luz | 1–2 | ✅ |
 | 2 · Acción y reflejos | Rana | 1 | ✅ |
+| 2 · Acción y reflejos | Noche de reparto (Navidad) | 1 | ✅ |
 | 2 · Acción y reflejos | Artillería | 1–2 | ✅ |
 | 3 · Arcade clásico | Invasores | 1 | ✅ |
 | 3 · Arcade clásico | Enjambre | 1 | ✅ |
@@ -35,6 +36,10 @@ Colección de juegos retro sencillos que se juegan en el navegador, en https://r
 ## Juego de la semana
 
 El menú empieza con un recuadro con el **juego de la semana**, que cambia cada lunes (hora local del dispositivo). Los juegos salen en un orden aleatorio pero fijo, el mismo para todos los jugadores: cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo. La primera semana es la del lunes 30-11-2026 (`WEEK0` en `js/nucleo.js`). Si se añade un juego nuevo, el orden se vuelve a barajar. Para fijar a mano el juego de una semana, añade su número de semana y el id del juego en `WEEK_PICK` (por ejemplo `{1:'invasores'}` para la del 7-12-2026); la semana siguiente no lo repite.
+
+## Decoración de Navidad
+
+Está toda en `js/navidad.js` y se pone y se quita sola según la fecha del dispositivo: del 1 de diciembre al 6 de enero, los dos incluidos (`DESDE` y `HASTA`). Para apagarla antes, pon `ENCENDIDA` en `false` y sube la versión. El juego «Noche de reparto» es independiente: está marcado como `especial`, así que solo sale como juego de la semana si se elige a mano en `WEEK_PICK`.
 
 ## Compartir
 

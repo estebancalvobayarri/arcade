@@ -36,7 +36,7 @@ function makeLoop(step){
   function frame(t){if(!on)return;const dt=last?Math.min(100,t-last):0;last=t;step(dt);raf=requestAnimationFrame(frame)}
   return{start(){if(on)return;on=true;last=0;raf=requestAnimationFrame(frame)},stop(){on=false;cancelAnimationFrame(raf)}};
 }
-RC.makeLoop=makeLoop;
+RC.makeLoop=makeLoop;RC.sfx=sfx;
 
 /* ---------- Utilidades de dibujo ---------- */
 RC.text=(cx,s,x,y,size,color,align='center')=>{cx.font=`${size}px 'Press Start 2P',monospace`;cx.fillStyle=color;cx.textAlign=align;cx.textBaseline='middle';cx.fillText(s,x,y)};
@@ -62,6 +62,7 @@ const GAMES=[
   {lvl:1,id:'pajaro',name:T('Pájaro saltarín'),desc:T('Aletea entre las tuberías.')},
   {lvl:1,id:'motos',name:T('Motos de luz'),desc:T('Deja tu estela y encierra al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:1,id:'rana',name:T('Rana'),desc:T('Cruza la carretera y el río.')},
+  {lvl:1,id:'reparto',name:T('Noche de reparto'),desc:T('Cuela los regalos por las chimeneas desde el trineo.'),especial:true},
   {lvl:1,id:'artilleria',name:T('Artillería'),desc:T('Ángulo, potencia y viento: acierta al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:2,id:'invasores',name:T('Invasores'),desc:T('Oleadas de alienígenas en formación.')},
   {lvl:2,id:'enjambre',name:T('Enjambre'),desc:T('Insectos en formación que atacan en picado.')},
@@ -91,7 +92,7 @@ const BOARDS={
   'trazo':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en completar las 5 partidas del nivel.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
   'parcelas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en repartir el terreno.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
   'artilleria':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
-  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'enjambre':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
+  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'enjambre':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'reparto':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
 };
 const fmtScore=(gid,n)=>(BOARDS[gid].fmt||String)(n);
 async function rpc(fn,body){
@@ -240,9 +241,10 @@ let lastGame=null;
 // (igual para todos los jugadores): cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo.
 const WEEK0=Date.UTC(2026,10,30); // lunes 30-11-2026, primera semana
 // Semanas con el juego elegido a mano: número de semana (0 = la del 30-11-2026) → id del juego
-const WEEK_PICK={1:'invasores'}; // semana del 7 al 13-12-2026
+const WEEK_PICK={1:'invasores',3:'reparto',4:'reparto'}; // 7 al 13-12-2026; 21-12-2026 al 3-1-2027 (Navidad)
 function weekGame(){
-  const list=GAMES.filter(g=>RC.make[g.id]);if(!list.length)return null;
+  // los juegos especiales (de temporada) solo salen si se eligen a mano: no entran en el sorteo ni alteran su orden
+  const list=GAMES.filter(g=>RC.make[g.id]&&!g.especial);if(!list.length)return null;
   const now=new Date(),w=Math.max(0,Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-WEEK0)/864e5/7));
   const order=c=>{let s=(c+1)*2654435761>>>0;const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296,a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const n=list.length,c=Math.floor(w/n),a=order(c);
@@ -251,7 +253,7 @@ function weekGame(){
   const now0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),left=7-Math.round((now0-WEEK0)/864e5)%7;
   // juego elegido a mano para una semana concreta; la semana siguiente no lo repite
   const forced=WEEK_PICK[w],prev=WEEK_PICK[w-1];
-  let g=forced&&list.find(x=>x.id===forced)||a[w%n];
+  let g=forced&&GAMES.find(x=>x.id===forced&&RC.make[x.id])||a[w%n];
   if(!forced&&prev&&g.id===prev)g=a[(w+1)%n];
   return{g,left};
 }
@@ -267,6 +269,7 @@ function showMenu(){
   screen.innerHTML=`<div class="menu">${weekBox()}<h1>${T('Elige un juego')}<span class="cur" aria-hidden="true">▮</span></h1><p class="hint"><span class="hk">${T('Mueve con la cruceta y pulsa A, o haz clic.')}</span><span class="ht">${T('Toca un juego para jugar.')}</span></p><button class="cart top25" data-id="records"><b>${T('★ Récords online')}</b><small>${T('El top 25 de cada juego, compartido por todos los jugadores.')}</small></button>${LEVELS.map((l,li)=>{const gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;return `<h2><button class="lvl" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${T('{0} juegos',gs.length)}</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
   for(const b of screen.querySelectorAll('.cart[data-id]'))b.addEventListener('click',()=>{sfx('select');if(b.dataset.id!=='records')lastGame=b.dataset.id;go(b.dataset.id)});
   for(const b of screen.querySelectorAll('.lvl'))b.addEventListener('click',()=>toggleLevel(Number(b.dataset.lvl)));
+  if(RC.navidad)RC.navidad.menu(screen);
   const back=lastGame&&screen.querySelector(`.carts:not([hidden]) .cart[data-id="${lastGame}"]`);
   if(back)back.focus({preventScroll:true});
   else if(document.activeElement&&screen.contains(document.activeElement))document.activeElement.blur();

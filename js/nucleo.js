@@ -62,7 +62,7 @@ const GAMES=[
   {lvl:1,id:'pajaro',name:T('Pájaro saltarín'),desc:T('Aletea entre las tuberías.')},
   {lvl:1,id:'motos',name:T('Motos de luz'),desc:T('Deja tu estela y encierra al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:1,id:'rana',name:T('Rana'),desc:T('Cruza la carretera y el río.')},
-  {lvl:1,id:'reparto',name:T('Noche de reparto'),desc:T('Cuela los regalos por las chimeneas desde el trineo.'),especial:true},
+  {lvl:1,id:'reparto',name:T('Noche de reparto'),desc:T('Cuela los regalos por las chimeneas desde el trineo.'),especial:true,pagina:'reparto/'},
   {lvl:1,id:'artilleria',name:T('Artillería'),desc:T('Ángulo, potencia y viento: acierta al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:2,id:'invasores',name:T('Invasores'),desc:T('Oleadas de alienígenas en formación.')},
   {lvl:2,id:'enjambre',name:T('Enjambre'),desc:T('Insectos en formación que atacan en picado.')},
@@ -321,7 +321,8 @@ function openGame(g){
     shareButton(){
       const b=document.createElement('button');b.type='button';b.className='shr';b.textContent=T('↗ Compartir este juego');
       b.addEventListener('click',async()=>{
-        const url=location.origin+location.pathname+'#'+g.id,text=T('¡Juega a {0} en Retrocade!',g.name);
+        // si el juego tiene página propia para compartir (con su imagen para WhatsApp y redes), se comparte esa
+        const base=location.origin+location.pathname,url=g.pagina?base+g.pagina:base+'#'+g.id,text=T('¡Juega a {0} en Retrocade!',g.name);
         sfx('select');
         if(navigator.share){try{await navigator.share({title:T('{0} · Retrocade',g.name),text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
         try{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent=T('¡Enlace copiado!');setTimeout(()=>{b.textContent=T('↗ Compartir este juego')},2200)}

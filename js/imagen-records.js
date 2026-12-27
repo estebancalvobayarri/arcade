@@ -8,7 +8,8 @@ const W=1080,H=1920;
 const C={ph:'#8ef5a0',ph2:'#4fbf6a',amb:'#ffc857',white:'#e8ffe9',dim:'#2c5236',scr:'#0b1711',ink:'#2a2620'};
 const PIX="'Press Start 2P',monospace",VT="'VT323',monospace";
 const SCR={x:104,y:104,w:872,h:1452};
-const URL_WEB='https://retrocade.app/';
+// en otro idioma que no sea el español se enlaza la página en inglés (vista previa en inglés)
+const URL_WEB=(window.I18N&&I18N.lang!=='es')?'https://retrocade.app/en/':'https://retrocade.app/';
 
 // Espera a que las fuentes de píxeles estén listas (como mucho 2,5 s; si no, se usa la de reserva).
 let fontsReady=null;

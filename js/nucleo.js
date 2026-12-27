@@ -338,7 +338,7 @@ function openGame(g){
       b.addEventListener('click',async()=>{
         // si el juego tiene página propia para compartir (con su imagen para WhatsApp y redes), se comparte esa
         // en español se comparte la página española; en otro idioma, la versión en inglés (con su imagen en inglés)
-        const base=location.origin+location.pathname,url=g.pagina?base+g.pagina+((window.I18N&&I18N.lang!=='es')?'en/':''):base+'#'+g.id,text=T('¡Juega a {0} en Retrocade!',g.name);
+        const base=location.origin+location.pathname,en=window.I18N&&I18N.lang!=='es',url=g.pagina?base+g.pagina+(en?'en/':''):base+(en?'en/':'')+'#'+g.id,text=T('¡Juega a {0} en Retrocade!',g.name);
         sfx('select');
         if(navigator.share){try{await navigator.share({title:T('{0} · Retrocade',g.name),text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
         try{await navigator.clipboard.writeText(`${text} ${url}`);b.textContent=T('¡Enlace copiado!');setTimeout(()=>{b.textContent=T('↗ Compartir este juego')},2200)}

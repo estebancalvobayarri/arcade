@@ -90,7 +90,7 @@ function capa(cv,n,color,alfa){const c={cv,cx:cv.getContext('2d'),n,color,alfa,w
   c.mide=()=>{const r=cv.getBoundingClientRect();c.w=cv.width=Math.max(1,Math.round(r.width));c.h=cv.height=Math.max(1,Math.round(r.height))};
   c.mide();for(let i=0;i<n*4;i++)c.f.push({x:Math.random(),y:Math.random()*c.h,v:16+Math.random()*34,p:Math.random()*6,z:2+Math.floor(Math.random()*3)});capas.push(c);return c}
 capa(pared,46,'#fff',.95);
-let menuCapa=null,escena=null,arbol=null,ult=0,t=0;
+let menuCapa=null,escena=null,escenaTipo='reparto',arbol=null,ult=0,t=0;
 function pintaNieve(c,dt){
   const {cx,w,h}=c,fuerte=performance.now()<ventisca,n=fuerte?c.n*4:c.n,m=fuerte?2.4:1;
   cx.clearRect(0,0,w,h);cx.fillStyle=c.color;cx.globalAlpha=c.alfa;
@@ -104,6 +104,16 @@ function pintaArbol(){
 }
 function pintaEscena(){
   const cx=escena.getContext('2d');cx.clearRect(0,0,105,50);
+  if(escenaTipo==='belen'){
+    // la estrella con su cola, unas dunas y la caravana de los Reyes
+    const sx=90,sy=8+Math.round(Math.sin(t*1.6));
+    for(let i=0;i<16;i++){cx.globalAlpha=(1-i/16)*.6;cx.fillStyle='#ffc857';cx.fillRect(sx-3-i*1.5,sy-2-i*.5,1,1)}
+    cx.globalAlpha=1;cx.fillStyle='#fff';cx.fillRect(sx,sy-4,1,9);cx.fillRect(sx-4,sy,9,1);cx.fillRect(sx-1,sy-1,3,3);
+    cx.fillStyle='#4a3657';for(let x=0;x<105;x++){const y=40+Math.round(Math.sin(x/14)*2);cx.fillRect(x,y,1,50-y)}
+    cx.fillStyle='#c9a160';cx.fillRect(0,46,105,4);
+    RC.caravana(cx,10+Math.round(Math.sin(t*.7)*4),23,t);
+    return;
+  }
   cx.fillStyle='#fdf3cf';cx.fillRect(74,3,14,22);cx.fillRect(70,7,22,14);cx.fillRect(72,5,18,18);cx.fillStyle='#e2d3a0';cx.fillRect(76,9,3,3);cx.fillRect(83,15,4,3);
   // tejados con nieve y chimeneas
   for(const [x,w,h,l] of [[2,24,9,1],[32,28,12,0],[66,22,8,1],[92,24,12,1]]){
@@ -132,8 +142,9 @@ RC.navidad={menu(pantalla){
   const f=document.createElement('p');f.className='fiestas';
   f.innerHTML=`<i aria-hidden="true">*</i> ${mes===12?(dia<=25?T('¡Feliz Navidad!'):T('¡Felices fiestas!')):dia<6?T('¡Feliz {0}!',hoy.getFullYear()):T('¡Felices Reyes!')} <i aria-hidden="true">*</i>`;
   menu.prepend(f);
-  escena=null;const sem=menu.querySelector('.semana[data-id=reparto]');
-  if(sem&&RC.trineo){escena=lienzo('escena',105,50);sem.append(escena);pintaEscena()}
+  // escena animada en el recuadro del juego de la semana si toca un juego navideño
+  escena=null;const sem=menu.querySelector('.semana[data-id=reparto],.semana[data-id=belen]');
+  if(sem&&(sem.dataset.id==='belen'?RC.caravana:RC.trineo)){escenaTipo=sem.dataset.id;escena=lienzo('escena',105,50);sem.append(escena);pintaEscena()}
   arbol=lienzo('arbolito',11,17);menu.querySelector('h1').append(arbol);pintaArbol();
   if(menuCapa)capas.splice(capas.indexOf(menuCapa),1);
   const nm=lienzo('nieve-menu',1,1);pantalla.prepend(nm);menuCapa=capa(nm,30,'#8ef5a0',.3);

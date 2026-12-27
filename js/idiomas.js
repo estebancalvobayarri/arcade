@@ -226,6 +226,26 @@ const TX={
 'Fin del reparto':['Delivery over','Sfârșitul livrării'],
 'Puntos: {0} · {1} regalos entregados':['Points: {0} · {1} presents delivered','Puncte: {0} · {1:de} cadouri livrate'],
 
+// ---- Camino de Belén ----
+'Juegos navideños':['Christmas games','Jocuri de Crăciun'],
+'Camino de Belén':['Road to Bethlehem','Drumul spre Betleem'],
+'Guía a los Reyes Magos hasta el portal siguiendo la estrella.':['Guide the Three Wise Men to the stable by following the star.','Călăuzește-i pe cei trei magi până la iesle, urmând steaua.'],
+'Lleva a los Reyes Magos al portal: coge lo que brilla (oro, incienso, mirra y los destellos de la estrella) y esquiva lo demás.':['Lead the Three Wise Men to the stable: grab whatever shines (gold, frankincense, myrrh and the star\'s sparkles) and dodge everything else.','Du-i pe cei trei magi la iesle: ia tot ce strălucește (aur, tămâie, smirnă și sclipirile stelei) și ferește-te de rest.'],
+'Salta con A o tocando (mantén para más altura) y agáchate con ↓.':['Jump with A or a tap (hold to go higher) and duck with ↓.','Sari cu A sau atingând (ține apăsat pentru mai sus) și apleacă-te cu ↓.'],
+'El desierto':['The desert','Deșertul'],
+'El oasis':['The oasis','Oaza'],
+'Jerusalén':['Jerusalem','Ierusalim'],
+'Belén':['Bethlehem','Betleem'],
+'Vuelta':['Lap','Tura'],
+'+{0} PUNTOS':['+{0} POINTS','+{0} PUNCTE'],
+'¡ORO!':['GOLD!','AUR!'],
+'¡INCIENSO!':['FRANKINCENSE!','TĂMÂIE!'],
+'¡MIRRA!':['MYRRH!','SMIRNĂ!'],
+'¡HABÉIS LLEGADO A BELÉN!':['YOU HAVE REACHED BETHLEHEM!','AȚI AJUNS LA BETLEEM!'],
+'Regalos entregados: {0} de 3':['Gifts delivered: {0} of 3','Daruri aduse: {0} din 3'],
+'Fin del camino':['End of the road','Sfârșitul drumului'],
+'Puntos: {0} · vuelta {1}':['Points: {0} · lap {1}','Puncte: {0} · tura {1}'],
+
 // ---- Navidad ----
 '¡Feliz Navidad!':['Merry Christmas!','Crăciun fericit!'],
 '¡Felices fiestas!':['Happy holidays!','Sărbători fericite!'],

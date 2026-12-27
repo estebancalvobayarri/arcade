@@ -44,7 +44,9 @@ RC.sprite=(cx,rows,x,y,px,color)=>{cx.fillStyle=color;for(let r=0;r<rows.length;
 RC.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- Catálogo ---------- */
-const LEVELS=[T('Lógica y cuadrícula'),T('Acción y reflejos'),T('Arcade clásico')];
+const LEVELS=[T('Lógica y cuadrícula'),T('Acción y reflejos'),T('Arcade clásico'),T('Juegos navideños')];
+// orden de los bloques en el menú: los navideños, primero (el bloque no sale si no hay juegos en temporada)
+const LEVEL_ORDER=[3,0,1,2];
 const GAMES=[
   {lvl:0,id:'tres-en-raya',name:T('Tres en raya'),desc:T('Contra la máquina o a dos jugadores.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:0,id:'minas',name:T('Minas'),desc:T('Despeja el campo sin pisar ninguna.'),rec:n=>T('{0} victorias',n)},
@@ -62,7 +64,8 @@ const GAMES=[
   {lvl:1,id:'pajaro',name:T('Pájaro saltarín'),desc:T('Aletea entre las tuberías.')},
   {lvl:1,id:'motos',name:T('Motos de luz'),desc:T('Deja tu estela y encierra al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:1,id:'rana',name:T('Rana'),desc:T('Cruza la carretera y el río.')},
-  {lvl:1,id:'reparto',name:T('Noche de reparto'),desc:T('Cuela los regalos por las chimeneas desde el trineo.'),especial:true,pagina:'reparto/',temporada:{desde:[12,1,0],hasta:[1,7,1]}},
+  {lvl:3,id:'reparto',name:T('Noche de reparto'),desc:T('Cuela los regalos por las chimeneas desde el trineo.'),especial:true,pagina:'reparto/',temporada:{desde:[12,1,0],hasta:[1,7,1]}},
+  {lvl:3,id:'belen',name:T('Camino de Belén'),desc:T('Guía a los Reyes Magos hasta el portal siguiendo la estrella.'),especial:true,pagina:'belen/',temporada:{desde:[12,1,0],hasta:[1,7,1]}},
   {lvl:1,id:'artilleria',name:T('Artillería'),desc:T('Ángulo, potencia y viento: acierta al rival.'),duo:1,rec:n=>T('mejor racha {0}',n)},
   {lvl:2,id:'invasores',name:T('Invasores'),desc:T('Oleadas de alienígenas en formación.')},
   {lvl:2,id:'enjambre',name:T('Enjambre'),desc:T('Insectos en formación que atacan en picado.')},
@@ -102,7 +105,7 @@ const BOARDS={
   'trazo':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en completar las 5 partidas del nivel.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
   'parcelas':{unit:'Tiempo',asc:true,fmt:n=>n+' s',what:T('Menos tiempo en repartir el terreno.'),variants:[['facil',T('Fácil')],['normal',T('Normal')],['dificil',T('Difícil')]]},
   'artilleria':{unit:'Racha',what:T('Rondas ganadas seguidas contra la máquina.')},
-  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'enjambre':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'reparto':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
+  'rompemuros':{unit:'Puntos'},'pajaro':{unit:'Puntos'},'invasores':{unit:'Puntos'},'enjambre':{unit:'Puntos'},'bloques':{unit:'Puntos'},'rocas':{unit:'Puntos'},'rana':{unit:'Puntos'},'reparto':{unit:'Puntos'},'belen':{unit:'Puntos'},'alunizaje':{unit:'Puntos'},'misiles':{unit:'Puntos'},'ciempies':{unit:'Puntos'},'laberinto':{unit:'Puntos'}
 };
 const fmtScore=(gid,n)=>(BOARDS[gid].fmt||String)(n);
 async function rpc(fn,body){
@@ -251,7 +254,7 @@ let lastGame=null;
 // (igual para todos los jugadores): cada vuelta pasa por todos sin repetir y la siguiente se baraja de nuevo.
 const WEEK0=Date.UTC(2026,10,30); // lunes 30-11-2026, primera semana
 // Semanas con el juego elegido a mano: número de semana (0 = la del 30-11-2026) → id del juego
-const WEEK_PICK={1:'invasores',3:'reparto',4:'reparto'}; // 7 al 13-12-2026; 21-12-2026 al 3-1-2027 (Navidad)
+const WEEK_PICK={1:'invasores',3:'reparto',4:'belen',5:'belen'}; // 7 al 13-12-2026; Navidad: Noche de reparto 21 al 27-12-2026; Camino de Belén del 28-12-2026 a Reyes (desaparece el 7-1-2027 a la 1:00)
 function weekGame(){
   // los juegos especiales (de temporada) solo salen si se eligen a mano: no entran en el sorteo ni alteran su orden
   const list=GAMES.filter(g=>RC.make[g.id]&&!g.especial);if(!list.length)return null;
@@ -276,7 +279,7 @@ function showMenu(){
   // solo al volver de una partida se reabre su nivel y se enfoca ese juego.
   const openLvl=lastGame?Number(store.get('menuNivel',-1)):-1;
   const cart=g=>{const ok=!!RC.make[g.id],n=Number(store.get('rec:'+g.id,0))||0;return `<li><button class="cart" ${ok?`data-id="${g.id}"`:'disabled'}><b>${g.name}</b><small>${g.desc}</small><i>${g.duo?T('1–2 jugadores'):T('1 jugador')} · ${ok?(n?(g.rec?g.rec(n):T('récord {0}',n))+' · ':'')+T('Jugar ▶'):T('Próximamente')}</i></button></li>`};
-  screen.innerHTML=`<div class="menu">${weekBox()}<h1>${T('Elige un juego')}<span class="cur" aria-hidden="true">▮</span></h1><p class="hint"><span class="hk">${T('Mueve con la cruceta y pulsa A, o haz clic.')}</span><span class="ht">${T('Toca un juego para jugar.')}</span></p><button class="cart top25" data-id="records"><b>${T('★ Récords online')}</b><small>${T('El top 25 de cada juego, compartido por todos los jugadores.')}</small></button>${LEVELS.map((l,li)=>{const gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;return `<h2><button class="lvl" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${T('{0} juegos',gs.length)}</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
+  screen.innerHTML=`<div class="menu">${weekBox()}<h1>${T('Elige un juego')}<span class="cur" aria-hidden="true">▮</span></h1><p class="hint"><span class="hk">${T('Mueve con la cruceta y pulsa A, o haz clic.')}</span><span class="ht">${T('Toca un juego para jugar.')}</span></p><button class="cart top25" data-id="records"><b>${T('★ Récords online')}</b><small>${T('El top 25 de cada juego, compartido por todos los jugadores.')}</small></button>${LEVEL_ORDER.map(li=>{const l=LEVELS[li],gs=GAMES.filter(g=>g.lvl===li),on=li===openLvl;if(!gs.length)return '';return `<h2><button class="lvl${li===3?' xmas':''}" data-lvl="${li}" aria-expanded="${on}" aria-controls="lvl${li}"><span class="arr" aria-hidden="true">${on?'▼':'▶'}</span><span>${l}</span><small>${T('{0} juegos',gs.length)}</small></button></h2><ul class="carts" id="lvl${li}"${on?'':' hidden'}>${gs.map(cart).join('')}</ul>`}).join('')}</div>`;
   for(const b of screen.querySelectorAll('.cart[data-id]'))b.addEventListener('click',()=>{sfx('select');if(b.dataset.id!=='records')lastGame=b.dataset.id;go(b.dataset.id)});
   for(const b of screen.querySelectorAll('.lvl'))b.addEventListener('click',()=>toggleLevel(Number(b.dataset.lvl)));
   if(RC.navidad)RC.navidad.menu(screen);
@@ -285,11 +288,13 @@ function showMenu(){
   else if(document.activeElement&&screen.contains(document.activeElement))document.activeElement.blur();
 }
 function toggleLevel(li){
-  const btns=[...screen.querySelectorAll('.lvl')],opening=btns[li].getAttribute('aria-expanded')!=='true';
-  btns.forEach((b,i)=>{const on=opening&&i===li;b.setAttribute('aria-expanded',on);b.querySelector('.arr').textContent=on?'▼':'▶';document.getElementById('lvl'+i).hidden=!on});
+  // los bloques se buscan por su número (data-lvl), no por su posición: el orden del menú puede cambiar
+  const btns=[...screen.querySelectorAll('.lvl')],me=btns.find(b=>Number(b.dataset.lvl)===li);if(!me)return;
+  const opening=me.getAttribute('aria-expanded')!=='true';
+  btns.forEach(b=>{const n=Number(b.dataset.lvl),on=opening&&n===li;b.setAttribute('aria-expanded',on);b.querySelector('.arr').textContent=on?'▼':'▶';document.getElementById('lvl'+n).hidden=!on});
   store.set('menuNivel',opening?li:-1);sfx(opening?'select':'move');
-  btns[li].focus({preventScroll:true});
-  if(opening)btns[li].scrollIntoView({block:'nearest',behavior:'smooth'});
+  me.focus({preventScroll:true});
+  if(opening)me.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function menuKey(k){
   // recorre los récords, las cabeceras de nivel y los juegos del nivel abierto

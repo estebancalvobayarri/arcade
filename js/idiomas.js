@@ -496,9 +496,9 @@ const TX={
 'Sonido':['Sound','Sunet'],
 'Efecto CRT':['CRT effect','Efect CRT'],
 'Instalar app':['Install app','Instalează aplicația'],
-'Para instalar Retrocade en el iPhone o iPad, ábrela en <b>Safari</b>, pulsa <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y luego <b>Añadir a pantalla de inicio</b>. Si la has abierto desde WhatsApp u otra app, ábrela antes en Safari.':
-  ['To install Retrocade on your iPhone or iPad, open it in <b>Safari</b>, tap <b>Share</b> (the square with the arrow pointing up) and then <b>Add to Home Screen</b>. If you opened it from WhatsApp or another app, open it in Safari first.',
-   'Ca să instalezi Retrocade pe iPhone sau iPad, deschide-l în <b>Safari</b>, apasă <b>Partajează</b> (pătratul cu săgeata în sus) și apoi <b>Adaugă pe ecranul principal</b>. Dacă l-ai deschis din WhatsApp sau din altă aplicație, deschide-l mai întâi în Safari.'],
+'Para instalar Retrocade en el iPhone o iPad, ábrela en <b>Safari</b>, pulsa los <b>tres puntitos</b>, luego <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y luego <b>Añadir a pantalla de inicio</b>. Si la has abierto desde WhatsApp u otra app, ábrela antes en Safari.':
+  ['To install Retrocade on your iPhone or iPad, open it in <b>Safari</b>, tap the <b>three dots</b>, then <b>Share</b> (the square with the arrow pointing up) and then <b>Add to Home Screen</b>. If you opened it from WhatsApp or another app, open it in Safari first.',
+   'Ca să instalezi Retrocade pe iPhone sau iPad, deschide-l în <b>Safari</b>, apasă pe <b>cele trei puncte</b>, apoi pe <b>Partajează</b> (pătratul cu săgeata în sus) și apoi pe <b>Adaugă pe ecranul principal</b>. Dacă l-ai deschis din WhatsApp sau din altă aplicație, deschide-l mai întâi în Safari.'],
 'Entendido':['Got it','Am înțeles'],
 'Cruceta':['D-pad','Cruce de direcție'],
 'Arriba':['Up','Sus'],
